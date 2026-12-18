@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 2 · Modifiers</title>
+<style>
+:root{--paper:#faf8f3;--ink:#1f2421;--muted:#5f645f;--board:#2b3d33;--chalk:#f3f0e7;--label:#f2d16b;--arrow:#f19a8c;--good:#2f7d57;--warn:#9a4a1c;--rule:#e2ddd0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 Georgia,"Times New Roman",serif}
+header,main{max-width:860px;margin:0 auto;padding:0 20px}
+header{padding-top:16px}
+.bar{border-bottom:1px solid var(--rule);background:#fff}.bar>div{max-width:1100px;margin:0 auto;padding:0 20px;height:42px;display:flex;align-items:center;gap:22px;font:14px system-ui,sans-serif;white-space:nowrap}
+.bar a{color:var(--muted);text-decoration:none}.bar a:hover{color:var(--ink);text-decoration:underline}.bar .home{font:17px Georgia,serif;color:var(--ink);margin-right:auto}
+.bar .cur{display:flex;gap:15px;align-items:center}.bar .cur b{color:var(--ink);font-weight:600}.bar a[aria-current]{color:var(--ink);font-weight:600;border-bottom:2px solid var(--board);padding-bottom:2px}
+.bar .oth{display:flex;gap:16px;border-left:1px solid var(--rule);padding-left:20px}
+.kicker{font:600 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-size:27px;margin:0;font-weight:normal}
+nav{display:flex;gap:4px;margin-top:6px;border-bottom:1px solid var(--rule);overflow-x:auto}
+nav button{font:600 14px system-ui,sans-serif;background:none;border:0;padding:10px 14px;color:var(--muted);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--board)}
+main{padding-top:12px;padding-bottom:60px}
+section[hidden]{display:none}
+p{margin:0 0 12px}
+.types{margin:14px 0 18px;padding:0;list-style:none}
+.types li{margin:0 0 10px;padding-left:14px;border-left:3px solid var(--rule)}
+.board{background:var(--board);border-radius:10px;padding:8px 14px 6px;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+.board+.board{margin-top:8px}
+.board svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.bl{font:600 11px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:rgba(243,240,231,.68);margin-bottom:2px}
+.trio{display:grid;gap:10px;margin:8px 0 18px}
+.caption{min-height:84px;margin:8px 0;padding:10px 16px;border-left:3px solid var(--board);background:#fff;border-radius:0 6px 6px 0}
+.caption .a{margin-top:6px}
+.caption .fb{margin-top:8px;font-family:system-ui,sans-serif;font-size:15px}
+.caption .fb:first-child{margin:0 0 8px}
+.fb.ok{color:var(--good)} .fb.no{color:var(--warn)}
+.dock{position:sticky;bottom:0;background:var(--paper);padding-bottom:10px;z-index:3}
+.dock .caption{box-shadow:0 -6px 14px rgba(31,36,33,.10);max-height:32vh;overflow:auto}
+#td svg,#wd svg{max-height:230px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{font:600 14px system-ui,sans-serif;padding:9px 16px;border-radius:6px;border:1px solid var(--board);background:var(--board);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--board)}
+.btn:disabled{opacity:.35;cursor:default}
+.pager{margin-left:auto;font:13px system-ui,sans-serif;color:var(--muted)}
+.note{font:13px/1.45 system-ui,sans-serif;color:var(--muted);margin-top:28px;border-top:1px solid var(--rule);padding-top:12px}
+/* svg */
+.w{fill:var(--chalk);font-family:Georgia,serif}
+.lab{fill:var(--label);font:700 15px system-ui,sans-serif}
+.plab{fill:rgba(243,240,231,.62);font:700 10.5px system-ui,sans-serif}
+.par{fill:var(--arrow);font-family:Georgia,serif}
+.dl{stroke:var(--chalk);stroke-width:1.8;fill:none}
+.ar{stroke:var(--arrow);stroke-width:1.6;fill:none}
+.ah{fill:var(--arrow)} .ch{fill:var(--chalk)}
+.hl{fill:rgba(242,209,107,.18)}
+.hit{fill:transparent}
+.tap .hit{cursor:pointer}
+.tap .hit:hover{fill:rgba(243,240,231,.10)}
+.wrong{fill:rgba(241,154,140,.22)}
+.fam{margin-top:10px;padding-top:8px;border-top:1px solid var(--rule);font:15px/1.45 system-ui,sans-serif;color:var(--muted)}.fam a{color:var(--board);font-weight:600}
+.enter{animation:fade .6s ease both;animation-delay:var(--d,0s)}
+.draw.enter{animation:draw .8s ease both,fade .2s ease both;animation-delay:var(--d,0s)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.enter,.draw.enter{animation:none}}
+.lessons{font:13px system-ui,sans-serif;color:var(--muted);margin-top:6px}
+.lessons .part b{display:inline-block;min-width:3.6em;margin-right:6px;font-weight:600}
+.tw{overflow-x:auto;margin:0 0 14px}
+table.levels{border-collapse:collapse;font-size:15px;width:100%}
+@media (max-width:560px){table.levels{font-size:13px;line-height:1.4}table.levels th,table.levels td{padding:5px 6px}table.levels th{font-size:11px}}
+table.levels th,table.levels td{border:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top;background:#fff}
+table.levels th{font:600 13px system-ui,sans-serif}
+table.levels th span{font-weight:400;color:var(--muted)}
+.lessons a{color:var(--muted);text-decoration:none;margin-right:12px}
+.lessons a[aria-current]{color:var(--ink);font-weight:700;border-bottom:2px solid var(--board)}
+.small{font-size:15px;color:var(--muted)}
+a.btn{text-decoration:none;display:inline-block}
+.pos{display:flex;flex-wrap:wrap;gap:6px}
+.chal{font:600 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--warn);margin-bottom:6px}
+.caption h2{font-size:22px;font-weight:normal;margin:0 0 8px}
+.tpager{margin-top:18px;padding-top:10px;border-top:1px solid var(--rule);font:13px system-ui,sans-serif;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.tpager .grp{display:flex;gap:4px;align-items:center}
+.tpager .gl{margin-right:2px}
+.tpager button{font:600 13px system-ui,sans-serif;min-width:30px;height:30px;border-radius:15px;border:1px solid var(--rule);background:#fff;color:var(--ink);cursor:pointer}
+.tpager button.done{background:#e9f2ec;border-color:var(--good);color:var(--good)}
+.tpager button.cur{background:var(--board);border-color:var(--board);color:#fff}
+.tpager button:disabled{opacity:.35;cursor:default}
+.tpager .ix{margin-left:auto;color:var(--board);font-weight:600;background:none;border:0;text-decoration:underline;cursor:pointer;width:auto}
+.ixg{margin:22px 0 8px}
+.ixg h2{font-size:21px;font-weight:normal;margin:0}
+.ixi{margin:10px 0 16px}
+.ixh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:6px}
+.ixh .n{font:700 13px system-ui,sans-serif;color:var(--muted)}
+.ixh .k{font:13px system-ui,sans-serif;color:var(--muted)}
+.ixh button{margin-left:auto}
+.ixpending{font:14px system-ui,sans-serif;color:var(--muted);padding:8px 0}
+.key{margin:0 0 14px;border:1px solid var(--rule);border-radius:8px;background:#fff;font:15px/1.45 system-ui,sans-serif}
+.key[hidden]{display:none}
+.key summary{cursor:pointer;padding:8px 12px;font-weight:600;color:var(--board)}
+.key .kb{padding:2px 14px 12px}
+.key .pat{font:17px Georgia,serif;margin:4px 0}
+.key .pat b{display:inline-block;min-width:9.5em}
+.key .pat span{color:var(--muted);font:13px system-ui,sans-serif}
+@media (min-width:1440px){.key .pat b{display:block;min-width:0}.key .pat span{display:block}}
+@media (min-width:1440px){.key{position:fixed;top:110px;left:calc(50% + 450px);width:250px;max-height:calc(100vh - 140px);overflow:auto}}
+.qt{display:grid;grid-template-columns:1fr 1fr;gap:0;border:2px solid var(--board);border-radius:8px;overflow:hidden;margin:12px 0 16px}
+.qt>div{padding:10px 14px}
+.qt .h{background:var(--board);color:#fff;font:700 15px system-ui,sans-serif;letter-spacing:.04em}
+.qt .h small{display:block;font-weight:400;opacity:.85;letter-spacing:0}
+.qt .q{font-size:20px;line-height:1.5;font-style:italic}
+.qt .q+.q{border-left:1px solid var(--rule)}
+.qt>div:nth-child(2){border-left:1px solid rgba(255,255,255,.3)}
+.key .qt .q{font-size:16px}
+.key .qt .h{font-size:13px}
+.li{margin-top:5px}
+.terms{position:fixed;right:14px;bottom:10px;z-index:5;max-width:min(380px,90vw);max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--board);border-radius:8px;font:14px/1.45 system-ui,sans-serif}
+.terms summary{cursor:pointer;padding:7px 12px;font-weight:600;color:var(--board)}
+.terms .kb{padding:0 14px 12px}
+.draft{font:600 13px system-ui,sans-serif;color:var(--warn);border:1px dashed var(--warn);border-radius:6px;padding:6px 10px;display:inline-block}
+.words{font:italic 16px/1.7 Georgia,serif}
+.ixbar{display:flex;gap:10px;align-items:center;font:14px system-ui,sans-serif;color:var(--muted)}
+footer.fb{max-width:860px;margin:0 auto;padding:22px 20px 72px;font:14px/1.5 system-ui,sans-serif;color:#5f645f}footer.fb a{color:#2b3d33;font-weight:600}footer.fb span{margin-left:8px}
+</style>
+</head>
+<body>
+<div class="bar"><div><a class="home" href="index.html">How Sentences Work</a><span class="cur"><b>Part 1</b><a href="lesson-0.html">Intro</a><a href="lesson-1.html">Core</a><a href="lesson-2.html" aria-current="page">Modifiers</a><a href="lesson-3.html">Phrases</a><a href="lesson-4.html">Patterns</a></span><span class="oth"><a href="lesson-p2-0.html">Part 2</a><a href="lesson-p3-0.html">Part 3</a></span></div></div>
+<header>
+  <h1>Modifiers</h1>
+  <nav role="tablist">
+    <button role="tab" data-tab="idea" aria-selected="true">1 · The idea</button>
+    <button role="tab" data-tab="watch" aria-selected="false">2 · Watch</button>
+    <button role="tab" data-tab="try" aria-selected="false">3 · Try</button>
+    <button role="tab" data-tab="index" aria-selected="false">4 · All sentences</button>
+  </nav>
+</header>
+<main>
+<details class="key" id="key" open hidden><summary>Key: Modifier questions</summary><div class="kb"><div class="qt">
+  <div class="h">ADJECTIVAL<small>describes a noun or pronoun</small></div>
+  <div class="h">ADVERBIAL<small>tells about the verb</small></div>
+  <div class="q">which one?<br>what kind?<br>how many?<br>whose?</div>
+  <div class="q">when?<br>where?<br>why?<br>how?</div>
+</div>
+<p style="margin:0;color:var(--muted);font-size:13px">Core first. Then adjectival modifiers, then adverbial.</p>
+</div></details>
+<section id="idea">
+<p>To <b>modify</b> a word is to add to its meaning, so we can picture it better. A word that does this is a <b>modifier</b>. Every modifier is one of two kinds: <b>adjectival</b> or <b>adverbial</b>.</p>
+<div class="qt">
+  <div class="h">ADJECTIVAL<small>describes a noun or pronoun</small></div>
+  <div class="h">ADVERBIAL<small>tells about the verb</small></div>
+  <div class="q">which one?<br>what kind?<br>how many?<br>whose?</div>
+  <div class="q">when?<br>where?<br>why?<br>how?</div>
+</div>
+<p><b>Adjectival</b> examples:</p>
+<ul class="types">
+  <li>The articles <i>a, an, the</i> tell <i>which one</i>.</li>
+  <li><i>Some</i> and <i>all</i> tell <i>how many</i>: <i>Some whales eat plankton. All whales are mammals.</i></li>
+  <li>Possessives tell <i>whose</i>: <i>my</i> brother, <i>her</i> father, the <i>captain's</i> son.</li>
+</ul>
+<p><b>Adverbial</b> examples (adverbials can also describe other modifiers; that comes later):</p>
+<ul class="types">
+  <li><i>The old man <b>slowly</b> climbed the stairs.</i> Climbed how? Slowly.</li>
+  <li><i>Our guests arrived <b>early</b>.</i> Arrived when? Early.</li>
+</ul>
+<p>To find adjectival modifiers, picture the noun: which one, what kind, how many, whose? Adverbial modifiers tell about the verb: when, where, why, how.</p>
+<p><b>Mark-up and diagram.</b> Draw an arrow below the sentence from each modifier to the word it modifies. On the diagram, each modifier goes on a diagonal line under that word. Adverbs move around the sentence (<i>Yesterday the river rose</i>), but the arrow still goes to the verb.</p>
+<div class="trio" id="trio"></div>
+<p><b>Order.</b> Core first, always: subject, verb, which kind of verb, DO or SC. Then the adjectival modifiers, which stay next to their nouns. Then the adverbial ones, more slowly, because they wander.</p>
+<p><b>Note.</b> A subject complement can be a noun or an adjective. In <i>The baby is sleepy</i>, <i>sleepy</i> describes the baby, but it is the SC, part of the core, not a modifier.</p>
+<div class="controls"><button class="btn" data-go="watch">Watch it done →</button> <span class="small">Copying it onto paper is optional, and worth it.</span></div>
+
+</section>
+
+<section id="watch" hidden>
+  <div class="board"><div class="bl">Mark-up</div><div id="wm"></div></div>
+  <div class="board"><div class="bl">Diagram</div><div id="wd"></div></div>
+  <div class="dock">
+  <div class="caption" id="wc"></div>
+  <div class="controls">
+    <button class="btn ghost" id="wback">← Back</button>
+    <button class="btn" id="wnext">Next step →</button>
+    <span class="pager" id="wpg"></span>
+  </div>
+  </div>
+</section>
+
+<section id="try" hidden>
+  <div class="board"><div class="bl">Mark-up</div><div id="tm"></div></div>
+  <div class="board"><div class="bl">Diagram</div><div id="td"></div></div>
+  <div class="dock"><div class="caption" id="tc"></div>
+  <div class="controls" id="tctl"></div></div>
+  <div class="tpager" id="tpg"></div>
+</section>
+
+<section id="levels" hidden>
+  <div class="board"><div class="bl">Mark-up</div><div id="lm"></div></div>
+  <div class="board" hidden><div class="bl">Diagram</div><div id="ld"></div></div>
+  <div class="dock"><div class="caption" id="lc"></div>
+  <div class="controls" id="lctl"></div></div>
+</section>
+
+<section id="index" hidden>
+  <div class="ixbar"><span>Every sentence in this lesson's Try set. Finished sentences show the full analysis.</span>
+  <label style="margin-left:auto;white-space:nowrap"><input type="checkbox" id="ixall"> Show all</label></div>
+  <div id="ixbody"></div>
+</section>
+
+<section id="quiz" hidden>
+  <p class="small">Tap a word, then choose its part of speech.</p>
+  <div class="board"><div class="bl">Sentence</div><div id="qm"></div></div>
+  <div class="dock"><div class="caption" id="qc"></div>
+  <div class="controls" id="qctl"></div></div>
+</section>
+
+<details class="terms"><summary>Terms</summary><div class="kb"><p><b>Marks</b>: | divides S from V · → DO · = SC (or OC) · \ IO · ( ) phrase · ⌴ under a phrase = the arrow comes from the whole phrase</p>
+<p><b>The core</b></p>
+<p><b>Subject (S)</b>: who or what the sentence is about. <b>Predicate</b>: everything said about it.</p>
+<p><b>Verb (V)</b>: the action or link at the heart of the predicate. A <b>helping verb</b> (<i>is, has, did, will</i>…) joins the main verb to make one verb unit: <i>did bark</i>.</p>
+<p><b>Verb types</b>: <b>IV</b> intransitive (the action stops with the subject) · <b>TV</b> transitive (the action carries over onto an object) · <b>LV</b> linking (joins the subject to what it IS).</p>
+<p><b>DO</b>, direct object: what the action carries over onto. <b>SC</b>, subject complement: what the subject IS (a noun) or is like (an adjective), after a linking verb.</p>
+<p><b>IO</b>, indirect object: to or for whom the action is done (<i>gave her a book</i>). <b>OC</b>, object complement: what the object becomes or is called (<i>named him captain</i>).</p>
+<p><b>Modifiers</b></p>
+<p><b>Modifier</b>: a word or group that tells more about another word.</p>
+<p><b>Adjectival</b> (which one, what kind, how many, whose) tells about a noun. <b>Adverbial</b> (when, where, why, how) tells about the verb, or an adjective or adverb. <i>Adjective</i> and <i>adverb</i> name a single word; <i>adjectival</i> and <i>adverbial</i> name the job, which a word, phrase, or clause can do.</p>
+<p><b>Article</b>: <i>a, an, the</i>, a kind of adjective.</p>
+<p><b>Groups</b></p>
+<p><b>Phrase</b>: a group of words with no subject–verb pair of its own. Here, a prepositional phrase: <b>PREP</b> (preposition) + <b>OP</b> (object of the preposition).</p>
+</div></details>
+
+</main>
+<footer class="fb"><a href="mailto:poseponder@gmail.com?subject=HSW%20feedback%3A%20Part%201%2C%20Modifiers">Send feedback</a><span>or write to poseponder@gmail.com</span></footer><script>(function(){var k='hsw-tester',t='';try{t=new URLSearchParams(location.search).get('t')||'';t=t.replace(/[^A-Za-z0-9 -]/g,'').slice(0,20);if(t)localStorage.setItem(k,t);else t=localStorage.getItem(k)||''}catch(e){}
+if(t){var a=document.querySelector('footer.fb a');if(a)a.href+=encodeURIComponent(' ('+t+')')}})()</script>
+
+<script>
+const DATA = {"cfg": {"articlesOnly": false, "part2": false, "phrases": false, "second": false, "modtap": true, "noClauses": false, "kinds": false, "scanAll": false, "famous": null, "skip": true, "next": {"href": "lesson-3.html", "label": "Lesson 3"}}, "watch": [{"id": "core-010", "text": "My brother bought a new car.", "source": {"type": "constructed"}, "stage": "core", "pattern": "S-TV-DO", "tokens": [{"i": 0, "w": "My", "pos": "PN", "form": "possessive"}, {"i": 1, "w": "brother", "pos": "N"}, {"i": 2, "w": "bought", "pos": "V"}, {"i": 3, "w": "a", "pos": "ADJ"}, {"i": 4, "w": "new", "pos": "ADJ"}, {"i": 5, "w": "car", "pos": "N"}, {"i": 6, "w": ".", "pos": "PUNCT"}], "analysis": {"status": "approved", "elements": [{"fn": "S", "head": 1, "span": [0, 1]}, {"fn": "TV", "verb": [2]}, {"fn": "DO", "head": 5, "span": [3, 5]}], "modifiers": [{"from": [0], "to": 1, "fn": "ADJ", "asks": "whose"}, {"from": [3], "to": 5, "fn": "ADJ", "asks": "which one"}, {"from": [4], "to": 5, "fn": "ADJ", "asks": "what kind"}]}, "level": null, "concepts": ["S-TV-DO", "possessive"]}, {"id": "core-011", "text": "The old man slowly climbed the stairs.", "source": {"type": "constructed"}, "stage": "core", "pattern": "S-TV-DO", "tokens": [{"i": 0, "w": "The", "pos": "ADJ"}, {"i": 1, "w": "old", "pos": "ADJ"}, {"i": 2, "w": "man", "pos": "N"}, {"i": 3, "w": "slowly", "pos": "ADV"}, {"i": 4, "w": "climbed", "pos": "V"}, {"i": 5, "w": "the", "pos": "ADJ"}, {"i": 6, "w": "stairs", "pos": "N"}, {"i": 7, "w": ".", "pos": "PUNCT"}], "analysis": {"status": "approved", "elements": [{"fn": "S", "head": 2, "span": [0, 2]}, {"fn": "TV", "verb": [4]}, {"fn": "DO", "head": 6, "span": [5, 6]}], "modifiers": [{"from": [0], "to": 2, "fn": "ADJ", "asks": "which one"}, {"from": [1], "to": 2, "fn": "ADJ", "asks": "what kind"}, {"from": [3], "to": 4, "fn": "ADV", "asks": "how"}, {"from": [5], "to": 6, "fn": "ADJ", "asks": "which one"}]}, "level": null, "concepts": ["S-TV-DO"]}, {"id": "core-004", "text": "Yesterday the river rose.", "source": {"type": "constructed"}, "stage": "core", "pattern": "S-IV", "tokens": [{"i": 0, "w": "Yesterday", "pos": "ADV"}, {"i": 1, "w": "the", "pos": "ADJ"}, {"i": 2, "w": "river", "pos": "N"}, {"i": 3, "w": "rose", "pos": "V"}, {"i": 4, "w": ".", "pos": "PUNCT"}], "analysis": {"status": "approved", "elements": [{"fn": "S", "head": 2, "span": [1, 2]}, {"fn": "IV", "verb": [3]}], "modifiers": [{"from": [1], "to": 2, "fn": "ADJ", "asks": "which one"}, {"from": [0], "to": 3, "fn": "ADV", "asks": "when"}]}, "notes": "Adverb at the front; arrow still to the verb.", "level": null, "concepts": ["S-IV"]}], "try": [{"r": {"id": "core-003", "text": "The little dog barked loudly.", "source": {"type": "constructed"}, "stage": "core", "pattern": "S-IV", "tokens": [{"i": 0, "w": "The", "pos": "ADJ"}, {"i": 1, "w": "little", "pos": "ADJ"}, {"i": 2, "w": "dog", "pos": "N"}, {"i": 3, "w": "barked", "pos": "V"}, {"i": 4, "w": "loudly", "pos": "ADV"}, {"i": 5, "w": ".", "pos": "PUNCT"}], "analysis": {"status": "approved", "elements": [{"fn": "S", "head": 2, "span": [0, 2]}, {"fn": "IV", "verb": [3]}], "modifiers": [{"from": [0], "to": 2, "fn": "ADJ", "asks": "which one"}, {"from": [1], "to": 2, "fn": "ADJ", "asks": "what kind"}, {"from": [4], "to": 3, "fn": "ADV", "asks": "how"}]}, "level": null, "concepts": ["S-IV"]}}, {"r": {"id": "mod-003", "text": "Two tall men carried the heavy box.", "source": {"type": "constructed"}, "stage": "word-modifiers", "pattern": "S-TV-DO", "tokens": [{"i": 0, "w": "Two", "pos": "ADJ"}, {"i": 1, "w": "tall", "pos": "ADJ"}, {"i": 2, "w": "men", "pos": "N"}, {"i": 3, "w": "carried", "pos": "V"}, {"i": 4, "w": "the", "pos": "ADJ"}, {"i": 5, "w": "heavy", "pos": "ADJ"}, {"i": 6, "w": "box", "pos": "N"}, {"i": 7, "w": ".", "pos": "PUNCT"}], "analysis": {"status": "approved", "elements": [{"fn": "S", "head": 2, "span": [0, 2]}, {"fn": "TV", "verb": [3]}, {"fn": "DO", "head": 6, "span": [4, 6]}], "modifiers": [{"from": [0], "to": 2, "fn": "ADJ", "asks": "how many"}, {"from": [1], "to": 2, "fn": "ADJ", "asks": "what kind"}, {"from": [4], "to": 6, "fn": "ADJ", "asks": "which one"}, {"from": [5], "to": 6, "fn": "ADJ", "asks": "what kind"}]}, "level": null, "concepts": ["S-TV-DO"]}}, {"r": {"id": "mod-016", "text": "The teacher's voice sounded tired.", "source": {"type": "constructed"}, "stage": "word-modifiers", "pattern": "S-LV-SC", "tokens": [{"i": 0, "w": "The", "pos": "ADJ"}, {"i": 1, "w": "teacher's", "pos": "N", "form": "possessive"}, {"i": 2, "w": "voice", "pos": "N"}, {"i": 3, "w": "sounded", "pos": "V"}, {"i": 4, "w": "tired", "pos": "ADJ"}, {"i": 5, "w": ".", "pos": "PUNCT"}], "analysis": {"status": "approved", "elements": [{"fn": "S", "head": 2, "span": [0, 2]}, {"fn": "LV", "verb": [3]}, {"fn": "SC", "head": 4, "span": [4, 4], "sc_type": "ADJ"}], "modifiers": [{"from": [1], "to": 2, "fn": "ADJ", "asks": "whose"}, {"from": [0], "to": 1, "fn": "ADJ", "asks": "which one"}]}, "level": null, "concepts": ["S-LV-SC", "possessive"]}}, {"r": {"id": "core-018", "text": "The sea is calm tonight.", "source": {"type": "literary", "author": "Matthew Arnold", "work": "Dover Beach", "ref": "line 1"}, "stage": "core", "pattern": "S-LV-SC", "tokens": [{"i": 0, "w": "The", "pos": "ADJ"}, {"i": 1, "w": "sea", "pos": "N"}, {"i": 2, "w": "is", "pos": "V"}, {"i": 3, "w": "calm", "pos": "ADJ"}, {"i": 4, "w": "tonight", "pos": "ADV"}, {"i": 5, "w": ".", "pos": "PUNCT"}], "analysis": {"status": "approved", "elements": [{"fn": "S", "head": 1, "span": [0, 1]}, {"fn": "LV", "verb": [2]}, {"fn": "SC", "head": 3, "span": [3, 3], "sc_type": "ADJ"}], "modifiers": [{"from": [0], "to": 1, "fn": "ADJ", "asks": "which one"}, {"from": [4], "to": 2, "fn": "ADV", "asks": "when"}]}, "notes": "Modernized (Arnold: \"to-night\").", "level": null, "concepts": ["S-LV-SC"]}}], "quiz": [], "card": [{"id": "core-010", "text": "My brother bought a new car.", "source": {"type": "constructed"}, "stage": "core", "pattern": "S-TV-DO", "tokens": [{"i": 0, "w": "My", "pos": "PN", "form": "possessive"}, {"i": 1, "w": "brother", "pos": "N"}, {"i": 2, "w": "bought", "pos": "V"}, {"i": 3, "w": "a", "pos": "ADJ"}, {"i": 4, "w": "new", "pos": "ADJ"}, {"i": 5, "w": "car", "pos": "N"}, {"i": 6, "w": ".", "pos": "PUNCT"}], "analysis": {"status": "approved", "elements": [{"fn": "S", "head": 1, "span": [0, 1]}, {"fn": "TV", "verb": [2]}, {"fn": "DO", "head": 5, "span": [3, 5]}], "modifiers": [{"from": [0], "to": 1, "fn": "ADJ", "asks": "whose"}, {"from": [3], "to": 5, "fn": "ADJ", "asks": "which one"}, {"from": [4], "to": 5, "fn": "ADJ", "asks": "what kind"}]}, "level": null, "concepts": ["S-TV-DO", "possessive"]}, {"id": "core-011", "text": "The old man slowly climbed the stairs.", "source": {"type": "constructed"}, "stage": "core", "pattern": "S-TV-DO", "tokens": [{"i": 0, "w": "The", "pos": "ADJ"}, {"i": 1, "w": "old", "pos": "ADJ"}, {"i": 2, "w": "man", "pos": "N"}, {"i": 3, "w": "slowly", "pos": "ADV"}, {"i": 4, "w": "climbed", "pos": "V"}, {"i": 5, "w": "the", "pos": "ADJ"}, {"i": 6, "w": "stairs", "pos": "N"}, {"i": 7, "w": ".", "pos": "PUNCT"}], "analysis": {"status": "approved", "elements": [{"fn": "S", "head": 2, "span": [0, 2]}, {"fn": "TV", "verb": [4]}, {"fn": "DO", "head": 6, "span": [5, 6]}], "modifiers": [{"from": [0], "to": 2, "fn": "ADJ", "asks": "which one"}, {"from": [1], "to": 2, "fn": "ADJ", "asks": "what kind"}, {"from": [3], "to": 4, "fn": "ADV", "asks": "how"}, {"from": [5], "to": 6, "fn": "ADJ", "asks": "which one"}]}, "level": null, "concepts": ["S-TV-DO"]}]};
+const CFG = DATA.cfg || {};
+const WHALES = [
+ {id:"w1",text:"Whales swim.",tokens:[{w:"Whales",pos:"N"},{w:"swim",pos:"V"},{w:".",pos:"PUNCT"}],
+  analysis:{elements:[{fn:"S",head:0,span:[0,0]},{fn:"IV",verb:[1]}],modifiers:[]}},
+ {id:"w2",text:"Some whales eat plankton.",tokens:[{w:"Some",pos:"ADJ"},{w:"whales",pos:"N"},{w:"eat",pos:"V"},{w:"plankton",pos:"N"},{w:".",pos:"PUNCT"}],
+  analysis:{elements:[{fn:"S",head:1,span:[0,1]},{fn:"TV",verb:[2]},{fn:"DO",head:3,span:[3,3]}],modifiers:[{from:[0],to:1,fn:"ADJ",asks:"how many"}]}},
+ {id:"w3",text:"All whales are mammals.",tokens:[{w:"All",pos:"ADJ"},{w:"whales",pos:"N"},{w:"are",pos:"V"},{w:"mammals",pos:"N"},{w:".",pos:"PUNCT"}],
+  analysis:{elements:[{fn:"S",head:1,span:[0,1]},{fn:"LV",verb:[2]},{fn:"SC",head:3,span:[3,3],sc_type:"N"}],modifiers:[{from:[0],to:1,fn:"ADJ",asks:"how many"}]}}
+];
+
+/* ---------- analysis helpers ---------- */
+function core(r){
+  const el=r.analysis.elements;
+  const find=(...f)=>el.find(e=>f.includes(e.fn));
+  const S=find("S"), V=find("IV","TV","LV"), C=find("DO","SC"), IO=find("IO"), OC=find("OC");
+  const neg=V.neg!=null?V.neg:null;
+  return {s:S.head, sspan:S.span, verb:V.verb, vt:V.fn, neg,
+    unit:[...V.verb,...(neg!=null?[neg]:[])].sort((a,b)=>a-b),
+    main:V.main!=null?V.main:V.verb[V.verb.length-1],
+    c:C?C.head:null, cfn:C?C.fn:null, cspan:C?C.span:null,
+    io:IO?IO.head:null, iospan:IO?IO.span:null, oc:OC?OC.head:null, ocspan:OC?OC.span:null,
+    groups:r.analysis.groups||[], mods:r.analysis.modifiers||[]};
+}
+const W=(r,i)=>r.tokens[i].w;
+const vtext=(r,c)=>c.verb.map(i=>W(r,i)).join(" ");
+const BE=new Set(["is","are","was","were","am","be","been","being"]);
+const groupOf=(c,i)=>c.groups.find(g=>i>=g.span[0]&&i<=g.span[1]);
+const gById=(c,id)=>c.groups.find(g=>g.id===id);
+const isG=m=>typeof m.from==="string";
+const mStart=(c,m)=>isG(m)?gById(c,m.from).span[0]:m.from[0];
+const spanText=(r,sp)=>r.tokens.slice(sp[0],sp[1]+1).map(t=>t.w).join(" ");
+const mText=(r,c,m)=>isG(m)?"("+spanText(r,gById(c,m.from).span)+")":m.from.map(i=>W(r,i)).join(" ");
+/* mark-up is cumulative (method.md section 15; render.py "prep-phrases" profile):
+   from the phrase lessons on, arrows only from whole phrases and from single-word adverbs outside phrases */
+const hasArrow=(c,m)=>!CFG.phrases||isG(m)||(m.fn==="ADV"&&!groupOf(c,m.from[0]));
+/* the whole analysis, as board states */
+function fullState(r){
+  const c=core(r), labels={[c.s]:"S",[c.verb[0]]:c.vt};
+  if(c.c!=null) labels[c.c]=c.cfn;
+  if(c.io!=null) labels[c.io]="IO";
+  if(c.oc!=null) labels[c.oc]="OC";
+  const all=new Set(c.mods.map((m,k)=>k));
+  return {m:{labels,arrows:all,groups:new Set(c.groups.map(g=>g.id))},d:{core:true,mods:all}};
+}
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const asked=m=>m.says||m.asks;   // "to whom", "with whom": the natural question for the hint (Tracy, S7); the analysis is unchanged
+const saysHint=(verb,m)=>`<i>${verb.charAt(0).toUpperCase()+verb.slice(1)} ${m.says}?</i> That asks about the verb, so it's adverbial. Which word is the verb?`;
+const asLines=a=>a.map(x=>`<div class="li">${x}</div>`).join("");
+const OPT=" (optional)";
+/* why a tapped word is not what was asked for (S7, A8) */
+function whyNot(r,i,want){
+  const t=r.tokens[i], w=`<i>${t.w}</i>`;
+  if((r.analysis.modifiers||[]).some(m=>Array.isArray(m.from)&&m.from.includes(i))) return `${w} is a modifier, not the ${want}.`;
+  if(t.pos==="PREP") return `${w} is a preposition, not the ${want}.`;
+  if(t.pos==="CONJ") return `${w} is a joining word, not the ${want}.`;
+  if(t.pos==="V"&&want!=="verb") return `${w} is a verb form, not the ${want}.`;
+  if(want==="verb"&&(t.pos==="N"||t.pos==="PN")) return `${w} is a ${t.pos==="N"?"noun":"pronoun"}, not the verb.`;
+  return `${w} isn't the ${want}.`;
+}
+
+/* ---------- measuring ---------- */
+const cx=document.createElement("canvas").getContext("2d");
+function tw(t,size){cx.font=`${size}px Georgia, serif`;return cx.measureText(t).width}
+
+/* ---------- svg items with enter-animation ---------- */
+function svgOut(items,w,h,prev,animate){
+  let n=0;
+  const body=items.map(it=>{
+    let cls=it.cls||"", st="";
+    if(animate && !prev.has(it.key) && !/\bhit\b/.test(cls)){cls+=" enter"; st=` style="--d:${(Math.min(n++,8)*0.28).toFixed(2)}s"`;}   // transparent tap targets take no turn (S11 item 0)
+    const a=Object.entries(it.a).map(([k,v])=>`${k}="${v}"`).join(" ");
+    return it.t!=null?`<${it.tag} class="${cls}"${st} ${a}>${esc(it.t)}</${it.tag}>`:`<${it.tag} class="${cls}"${st} ${a}/>`;
+  }).join("");
+  return `<svg viewBox="0 0 ${w.toFixed(0)} ${h.toFixed(0)}" width="${w.toFixed(0)}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+}
+
+/* ---------- mark-up ---------- */
+const FS=22, WY=60;
+function markupLayout(r){
+  const pos=[]; let x=14; const gap=CFG.phrases?19:12;  // even gaps leave room for parentheses without giving them away
+  r.tokens.forEach((t,i)=>{
+    if(t.pos==="PUNCT") x-=gap;
+    const w=tw(t.w,FS); pos[i]={x,w,cx:x+w/2}; x+=w+gap;
+  });
+  const c=core(r);
+  const arr=c.mods.map((m,k)=>{
+    if(!hasArrow(c,m)) return null;
+    let fx,tray=null;
+    if(isG(m)){const g=gById(c,m.from),a=pos[g.span[0]],b=pos[g.span[1]];fx=(a.x+b.x+b.w)/2;tray=[a.x-2,b.x+b.w+2];}   // trays: the arrow drops from a bracket under the whole phrase (Tracy, 2026-12-12)
+    else fx=pos[m.from[0]].cx;
+    return {k,fx,to:pos[m.to].cx,word:m.to,tray};
+  }).filter(Boolean);
+  // arrows: fan endpoints left to right: arrows from the left (nearest first), then arrows from the right (farthest first); nested arrows never cross
+  const by={};
+  arr.forEach(a=>{(by[a.word]=by[a.word]||[]).push(a)});
+  Object.values(by).forEach(list=>{
+    const side=a=>a.fx>a.to?1:0;
+    list.sort((a,b)=>side(a)-side(b)||b.fx-a.fx);
+    list.forEach((a,j)=>{a.tx=a.to+(j-(list.length-1)/2)*9});
+  });
+  const order=[...arr].sort((a,b)=>Math.abs(a.fx-a.to)-Math.abs(b.fx-b.to));
+  order.forEach((a,j)=>{
+    const lo=Math.min(a.fx,a.to), hi=Math.max(a.fx,a.to);
+    let lvl=1; order.slice(0,j).forEach(b=>{
+      const bl=Math.min(b.fx,b.to), bh=Math.max(b.fx,b.to);
+      const under=CFG.phrases?(bl<hi&&lo<bh):(bl>=lo-12&&bh<=hi+12);  // phrase lessons: render.py's nesting rule
+      if(under) lvl=Math.max(lvl,b.lvl+1)});
+    a.lvl=lvl; a.d=8+lvl*11;
+  });
+  const maxd=Math.max(0,...arr.map(a=>a.d));
+  return {pos,arr,width:x+(CFG.phrases?16:8),height:WY+16+maxd+12};
+}
+function markupItems(r,L,st){
+  const c=core(r), it=[];
+  r.tokens.forEach((t,i)=>{
+    if(t.pos==="PUNCT") return;
+    const p=L.pos[i];
+    it.push({key:"hit"+i,tag:"rect",cls:"hit",a:{x:p.x-4,y:WY-22,width:p.w+8,height:30,rx:4,"data-i":i}});
+    if(st.focus&&st.focus.has(i)) it.push({key:"hl"+i,tag:"rect",cls:"hl",a:{x:p.x-4,y:WY-22,width:p.w+8,height:30,rx:4,"pointer-events":"none"}});
+    if(st.wrong===i) it.push({key:"wr"+i+"_"+st.wn,tag:"rect",cls:"wrong",a:{x:p.x-4,y:WY-22,width:p.w+8,height:30,rx:4,"pointer-events":"none"}});
+  });
+  r.tokens.forEach((t,i)=>{
+    let x=L.pos[i].x;
+    if(t.pos==="PUNCT"&&c.groups.some(g=>g.span[1]===i-1&&st.groups&&st.groups.has(g.id))) x+=8;  // punctuation moves out past a closing parenthesis
+    it.push({key:"w"+i,tag:"text",cls:"w",a:{x:x.toFixed(1),y:WY,"font-size":FS,"pointer-events":"none"},t:t.w});
+  });
+  c.groups.forEach(g=>{
+    if(!(st.groups&&st.groups.has(g.id))) return;
+    const a=L.pos[g.span[0]], b=L.pos[g.span[1]];
+    it.push({key:"po"+g.id,tag:"text",cls:"par",a:{x:(a.x-8).toFixed(1),y:WY+1,"font-size":25,"pointer-events":"none"},t:"("});
+    it.push({key:"pc"+g.id,tag:"text",cls:"par",a:{x:(b.x+b.w+0.5).toFixed(1),y:WY+1,"font-size":25,"pointer-events":"none"},t:")"});
+    [[g.prep,"PREP"],[g.op,"OP"]].forEach(([i,lab])=>it.push({key:lab+g.id,tag:"text",cls:"plab",a:{x:L.pos[i].cx.toFixed(1),y:WY-27,"text-anchor":"middle"},t:lab}));
+  });
+  const labelled=st.labels&&st.labels[c.verb[0]];
+  // the underlined verb unit: contiguous runs (never inside the unit stays an adverb and is not underlined)
+  const runs=[[c.unit[0]]];
+  c.unit.slice(1).forEach(i=>{const run=runs[runs.length-1]; i===run[run.length-1]+1?run.push(i):runs.push([i])});
+  Object.entries(st.labels||{}).forEach(([i,txt])=>{
+    i=+i; let x=L.pos[i].cx;
+    if(c.verb.includes(i)&&c.verb.length>1){
+      if(CFG.phrases) x=L.pos[c.main].cx;  // as render.py: label on the main verb
+      else {const a=L.pos[c.verb[0]],b=L.pos[c.verb[c.verb.length-1]];x=(a.x+b.x+b.w)/2;}
+    } else if(c.verb.includes(i)) x=L.pos[c.main].cx;
+    it.push({key:`lb${i}_${txt}`,tag:"text",cls:"lab",a:{x:x.toFixed(1),y:WY-30,"text-anchor":"middle"},t:txt});
+  });
+  if(labelled&&c.unit.length>1) runs.forEach((run,j)=>{
+    const a=L.pos[run[0]],b=L.pos[run[run.length-1]];
+    it.push({key:"ul"+(j||""),tag:"line",cls:"dl draw",a:{x1:a.x,y1:WY+6,x2:b.x+b.w,y2:WY+6,pathLength:1,"stroke-dasharray":1}});
+  });
+  L.arr.forEach(a=>{
+    if(!(st.arrows&&st.arrows.has(a.k))) return;
+    const y0=a.tray?WY+10:WY+9;
+    if(a.tray) it.push({key:"ty"+a.k,tag:"path",cls:"ar draw",a:{d:`M${a.tray[0].toFixed(1)},${y0-4} V${y0} H${a.tray[1].toFixed(1)} V${y0-4}`,pathLength:1,"stroke-dasharray":1}});
+    it.push({key:"ar"+a.k,tag:"path",cls:"ar draw",a:{d:`M${a.fx.toFixed(1)},${y0} C${a.fx.toFixed(1)},${y0+a.d} ${a.tx.toFixed(1)},${y0+a.d} ${a.tx.toFixed(1)},${y0+3}`,pathLength:1,"stroke-dasharray":1}});
+    it.push({key:"ah"+a.k,tag:"path",cls:"ah",a:{d:`M${(a.tx-4).toFixed(1)},${y0+8} L${a.tx.toFixed(1)},${y0+1} L${(a.tx+4).toFixed(1)},${y0+8} z`}});
+  });
+  return it;
+}
+
+/* ---------- diagram (follows tools/render.py) ---------- */
+const DFS=21, DY=56, ANG=55*Math.PI/180, CO=Math.cos(ANG), SI=Math.sin(ANG), MFS=17;
+function diagramLayout(r){
+  const c=core(r);
+  const slots=[{kind:"S",idx:[c.s]},{kind:"V",idx:c.verb,show:c.unit}];
+  if(c.c!=null) slots.push({kind:c.cfn,idx:[c.c]});
+  if(c.oc!=null) slots.push({kind:"OC",idx:[c.oc]});
+  const kids=(targets,seen)=>c.mods.map((m,k)=>({m,k})).filter(o=>targets.includes(o.m.to)&&!seen.has(o.k))
+    .sort((a,b)=>mStart(c,a.m)-mStart(c,b.m))
+    .map(o=>{
+      seen.add(o.k);
+      if(isG(o.m)){const g=gById(c,o.m.from);return {kind:"pp",k:o.k,word:W(r,g.prep),op:W(r,g.op),ch:kids([g.op],seen)};}
+      return {kind:"diag",k:o.k,word:o.m.from.map(i=>W(r,i)).join(" "),ch:kids(o.m.from,seen)};
+    });
+  const seen=new Set();
+  let x=14, maxY=DY;
+  // place a node's slant starting at (sx,sy); returns its right edge
+  // a one-word modifier of a modifier hangs underneath it, to the left (the traditional way; Tracy, 2026-12-16)
+  const STEP=34, lead=n=>n.kind==="diag"?n.ch.filter(ch=>ch.kind==="diag").reduce((t,ch)=>t+STEP+lead(ch),0):0;
+  function place(n,sx,sy){
+    sx+=lead(n);
+    n.L=n.kind==="diag"?tw(n.word,MFS)+24:Math.max(tw(n.word,MFS)+24,44);
+    n.sx=sx; n.sy=sy; n.ex=sx+n.L*CO; n.ey=sy+n.L*SI; maxY=Math.max(maxY,n.ey);
+    if(n.kind==="diag"){
+      let right=n.ex+26;
+      n.px=sx+0.55*n.L*CO; n.py=sy+0.55*n.L*SI;
+      let cur=n.ex+12, at=n.px;
+      n.ch.forEach(ch=>{
+        if(ch.kind==="diag"){at-=STEP+lead(ch); place(ch,at,n.py); return;}
+        right=Math.max(right,place(ch,cur,n.py)); cur=right+8;});
+      return right;
+    }
+    // phrase (or indirect object): slant, then a horizontal carrying the object, with the object's modifiers under it
+    let cur=n.ex+8, ext=n.ex;
+    n.ch.forEach(ch=>{const right=place(ch,cur,n.ey); ext=Math.max(ext,right); cur=ch.kind==="diag"&&!ch.ch.length?cur+34:right+8;});
+    n.hx=Math.max(n.ex+tw(n.op,MFS)+24,ext+4);
+    return n.hx;
+  }
+  slots.forEach(s=>{
+    s.text=(s.show||s.idx).map(i=>i===c.neg?`(${W(r,i)})`:W(r,i)).join(" ");
+    s.tree=kids(s.idx,seen);
+    if(s.kind==="V"&&c.io!=null) s.tree.unshift({kind:"io",k:"io",word:"",op:W(r,c.io),ch:kids([c.io],seen)});
+    s.x=x;
+    let cur=x+14, ext=x;
+    s.tree.forEach(n=>{const right=place(n,cur,DY); ext=Math.max(ext,right); cur=n.kind!=="diag"||n.ch.length?right+8:cur+34;});
+    s.w=Math.max(tw(s.text,DFS)+30,ext-x+(c.groups.length||c.io!=null?8:0)); x+=s.w;
+  });
+  return {c,slots,width:x+14,height:maxY+18};
+}
+function diagramItems(r,D,st){
+  const it=[]; if(!st.core) return it;
+  const end=D.slots[D.slots.length-1];
+  it.push({key:"base",tag:"line",cls:"dl draw",a:{x1:14,y1:DY,x2:(end.x+end.w).toFixed(1),y2:DY,pathLength:1,"stroke-dasharray":1}});
+  const shown=n=>n.kind==="io"||(st.mods&&st.mods.has(n.k));  // the indirect object is part of the core
+  const line=(key,x1,y1,x2,y2)=>it.push({key,tag:"line",cls:"dl draw",a:{x1:x1.toFixed(1),y1:y1.toFixed(1),x2:x2.toFixed(1),y2:y2.toFixed(1),pathLength:1,"stroke-dasharray":1}});
+  function draw(n,parent){
+    if(!shown(n)) return;
+    if(parent&&parent.kind==="diag") line("dh"+n.k,parent.px,parent.py,n.sx,n.sy);
+    line("dg"+n.k,n.sx,n.sy,n.ex,n.ey);
+    if(n.word) it.push({key:"dt"+n.k,tag:"text",cls:"w",a:{transform:`translate(${n.sx.toFixed(1)},${n.sy.toFixed(1)}) rotate(55)`,x:13,y:-5,"font-size":MFS},t:n.word});
+    if(n.kind!=="diag"){
+      line("ph"+n.k,n.ex,n.ey,n.hx,n.ey);
+      it.push({key:"po"+n.k,tag:"text",cls:"w",a:{x:(n.ex+12).toFixed(1),y:(n.ey-6).toFixed(1),"font-size":MFS},t:n.op});
+    }
+    n.ch.forEach(ch=>draw(ch,n));
+  }
+  D.slots.forEach((s,j)=>{
+    if(j===1) it.push({key:"div",tag:"line",cls:"dl draw",a:{x1:s.x,y1:DY-32,x2:s.x,y2:DY+18,pathLength:1,"stroke-dasharray":1}});
+    if(j>=2){
+      const b=s.x, k=j===2?"sep":"oc";
+      if(s.kind==="DO"){
+        it.push({key:k,tag:"line",cls:"dl",a:{x1:b-9,y1:DY-12,x2:b+5,y2:DY-12}});
+        it.push({key:k+"2",tag:"path",cls:"ch",a:{d:`M${b+3},${DY-16.5} L${b+10},${DY-12} L${b+3},${DY-7.5} z`}});
+      } else {
+        it.push({key:k,tag:"line",cls:"dl",a:{x1:b-7,y1:DY-9,x2:b+7,y2:DY-9}});
+        it.push({key:k+"2",tag:"line",cls:"dl",a:{x1:b-7,y1:DY-16,x2:b+7,y2:DY-16}});
+      }
+    }
+    it.push({key:"s"+j,tag:"text",cls:"w",a:{x:(s.x+14).toFixed(1),y:DY-8,"font-size":DFS},t:s.text});
+    s.tree.forEach(n=>draw(n,null));
+  });
+  return it;
+}
+
+/* ---------- a board pair (mark-up + diagram) with memory of what is shown ---------- */
+function Board(mEl,dEl){
+  this.mEl=mEl;this.dEl=dEl;this.pm=new Set();this.pd=new Set();
+}
+Board.prototype.show=function(r,ms,ds,animate,tap){
+  if(this.r!==r){this.r=r;this.L=markupLayout(r);this.D=diagramLayout(r);this.pm=new Set();this.pd=new Set();}
+  const mi=markupItems(r,this.L,ms), di=diagramItems(r,this.D,ds);
+  this.mEl.innerHTML=svgOut(mi,this.L.width,this.L.height,this.pm,animate);
+  this.mEl.classList.toggle("tap",!!tap);
+  this.dEl.innerHTML=svgOut(di,this.D.width,this.D.height,this.pd,animate);
+  this.pm=new Set(mi.map(i=>i.key)); this.pd=new Set(di.map(i=>i.key));
+};
+
+/* ---------- the idea: example boards on the concept card ---------- */
+(function(){
+  const host=document.getElementById("trio"); if(!host) return;
+  (DATA.card||WHALES).forEach(r=>{
+    const L=markupLayout(r), D=diagramLayout(r), F=fullState(r);
+    const div=document.createElement("div"); div.className="board";
+    div.innerHTML=`<div style="display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:center">
+      <div>${svgOut(markupItems(r,L,F.m),L.width,L.height,new Set(),false)}</div>
+      <div>${svgOut(diagramItems(r,D,F.d),D.width,D.height,new Set(),false)}</div></div>`;
+    host.appendChild(div);
+  });
+})();
+
+/* ---------- narration (drafted from method.md; for Tracy's correction) ---------- */
+const ARTICLES=new Set(["a","an","the"]);
+const ART_FIRST={};
+(function(){
+  const has=r=>r.analysis.modifiers.find(m=>m.from.length===1&&ARTICLES.has(W(r,m.from[0]).toLowerCase()));
+  ART_FIRST.watch=(DATA.watch.find(has)||{}).id;
+  ART_FIRST.try=(DATA.try.map(x=>x.r).filter(Boolean).find(has)||{}).id;
+})();
+function asksLine(r,m,ctx){
+  const f=m.from.map(i=>W(r,i)).join(" "), t=W(r,m.to), q=m.asks;
+  if(CFG.articlesOnly && ARTICLES.has(f.toLowerCase())){
+    const fl=f.toLowerCase(), tail=`Draw an arrow from <i>${fl}</i> to <i>${t}</i>; on the diagram, a diagonal under <i>${t}</i>.`;
+    if(ART_FIRST[ctx]===r.id) return `<i>${fl}</i> is an article, a kind of adjective. You'll learn about articles and other adjectives in Lesson 2. ${tail}`;
+    return `<i>${fl}</i>: another article. ${tail}`;
+  }
+  if(m.fn==="ADJ") return `<i>${f}</i> answers <i>${q}?</i> It describes <i>${t}</i>, a noun, so it is adjectival. Arrow to <i>${t}</i>; on the diagram, a diagonal under <i>${t}</i>.`;
+  return `<i>${f}</i> answers <i>${q}?</i> It tells about the verb, so it is adverbial: it modifies <i>${t}</i>. Arrow to the verb, wherever it sits; diagonal under the verb.`;
+}
+function contrastLine(r,pool){
+  const other=(r.contrast_with||[]).map(id=>pool.find(x=>x.id===id)).find(x=>x&&pool.indexOf(x)<pool.indexOf(r));
+  if(!other) return "";
+  const oc=core(other);
+  if(vtext(r,core(r)).toLowerCase()!==vtext(other,oc).toLowerCase()) return "";
+  const kind=oc.vt==="IV"?"intransitive":oc.vt==="TV"?"transitive":"linking";
+  return `Compare <i>${esc(other.text)}</i>: the same verb was ${kind} there. A verb's kind depends on how it works in <i>this</i> sentence.`;
+}
+/* hint when a linking verb was called intransitive; a form of be can't be tested by putting in is */
+const notActing=(v,be)=>be?`The verb <i>${v}</i> is a form of <i>be</i>. Is there any action, or does it link the subject to something?`:`Is there really an action? Try putting <i>is</i> in place of the verb.`;
+function typeExplain(r,c){
+  const v=vtext(r,c), s=W(r,c.s);
+  if(c.vt==="IV") return `Does the action of <i>${v}</i> carry over onto some object? No. Is the subject, <i>${s}</i>, linked to something it IS? No. There's action, but no object: <b>intransitive</b>. Write I in front of the V: <b>IV</b>. After an intransitive verb there is nothing more to look for.`;
+  if(c.vt==="TV") return `Does the action of <i>${v}</i> carry over onto some object? Yes. So it's <b>transitive</b>: write T in front of the V, <b>TV</b>.`;
+  const be=c.verb.some(i=>BE.has(W(r,i).toLowerCase()));
+  return (be?`<i>${v}</i> is a form of <i>be</i>, the commonest linking verb. `:`Test by putting <i>is</i> in place of the verb. `)+`There's no action. The verb links the subject, <i>${s}</i>, to something it IS, or to a word that describes it: <b>linking</b>. Write L in front of the V, <b>LV</b>.`;
+}
+function watchSteps(r){
+  const c=core(r), s=W(r,c.s), v=vtext(r,c), steps=[], lab={};
+  const push=(q,a,m={},d={})=>steps.push({q,a,m,d});
+  push("Here is the sentence.",`Read it through once: <i>${esc(r.text)}</i>`);
+  lab[c.s]="S";
+  push("Who or what is doing something, or IS something, in this sentence?",`<i>${s}</i>. Mark it <b>S</b>, for subject.`,{labels:{...lab},focus:new Set([c.s])});
+  lab[c.verb[0]]="V";
+  push(`What is said about the subject, <i>${s}</i>? What's the verb?`,`<i>${v}</i>. Write <b>V</b> over it.`,{labels:{...lab},focus:new Set(c.verb)});
+  lab[c.verb[0]]=c.vt;
+  push("Linking, transitive, or intransitive?",typeExplain(r,c),{labels:{...lab},focus:new Set(c.verb)});
+  if(c.c!=null){
+    lab[c.c]=c.cfn; const cw=W(r,c.c);
+    if(c.cfn==="DO") push(`What does the action of <i>${v}</i> carry over onto?`,`<i>${cw}</i>: the <b>direct object</b>. Mark it <b>DO</b>.`,{labels:{...lab},focus:new Set([c.c])});
+    else push(`What IS the subject, <i>${s}</i>, or what describes it?`,`<i>${cw}</i>: the <b>subject complement</b>, the other half of an equation. Mark it <b>SC</b>.`,{labels:{...lab},focus:new Set([c.c])});
+  }
+  const sep=c.vt==="TV"?"An arrow after the verb: the action carries over onto the object.":c.vt==="LV"?"An equals sign after the verb: the subject and its complement are linked, like the two halves of an equation.":"Nothing after the verb: the action stops there.";
+  push("Now diagram the core, straight from the mark-up.",`Baseline. Subject, then a short line cutting through the baseline, then the verb. ${sep}`,{labels:{...lab}},{core:true});
+  const arrows=new Set();
+  if(c.mods.length){
+    push("What's left? Go back through the sentence for modifiers.",CFG.articlesOnly?`${c.mods.length===1?"Only the article is":"Only the articles are"} left. Go back for ${c.mods.length===1?"it":"them"}.`:`${c.mods.length===1?"One word is":c.mods.length+" words are"} left. Each one describes something. Ask which word it describes, and what question it answers.`,{labels:{...lab}},{core:true,mods:new Set(arrows)});
+    [...c.mods.keys()].sort((a,b)=>c.mods[a].from[0]-c.mods[b].from[0]).forEach(k=>{
+      if(CFG.modtap){
+        const m=c.mods[k], f=m.from.map(i=>W(r,i)).join(" "), focus=new Set(m.from);
+        push("Find a modifier.",`<i>${f}</i> adds to another word.`,{labels:{...lab},arrows:new Set(arrows),focus},{core:true,mods:new Set(arrows)});
+        push(`<i>${f}</i>: adjectival or adverbial?`,m.fn==="ADJ"?`Adjectival: it answers <i>${m.asks}?</i>`:`Adverbial: it answers <i>${m.asks}?</i>`,{labels:{...lab},arrows:new Set(arrows),focus},{core:true,mods:new Set(arrows)});
+        arrows.add(k);
+        push("Which word does it modify?",asksLine(r,m,"watch"),{labels:{...lab},arrows:new Set(arrows),focus},{core:true,mods:new Set(arrows)});
+        return;
+      }
+      arrows.add(k);
+      push(`<i>${c.mods[k].from.map(i=>W(r,i)).join(" ")}</i>?`,asksLine(r,c.mods[k],"watch"),{labels:{...lab},arrows:new Set(arrows)},{core:true,mods:new Set(arrows)});
+    });
+  }
+  let rec=`Core first: <i>${s} | ${v}${c.c!=null?(c.vt==="TV"?" → ":" = ")+W(r,c.c):""}</i> (${c.vt}).`;
+  if(c.mods.length) rec+=` Then the modifiers, each one on the word it describes.`;
+  const cl=contrastLine(r,DATA.watch); if(cl) rec+=" "+cl;
+  push("Look back at the whole sentence.",rec,{labels:{...lab},arrows:new Set(arrows)},{core:true,mods:new Set(arrows)});
+  return steps;
+}
+
+/* ---------- phrase lessons (Part 1, Lessons 3 and 4): narration drafted from method.md sections 13-17 and 19 ---------- */
+const subjForm={him:"he",her:"she",them:"they",us:"we",me:"I"};
+function hiddenEq(r,c){
+  const d=spanText(r,c.cspan), s=subjForm[d.toLowerCase()]||d;
+  const be=s==="I"?"am":["they","we"].includes(s)?"are":"is";
+  return `${s} ${be} ${spanText(r,c.ocspan)}`;
+}
+const coreLine=(r,c)=>`<i>${W(r,c.s)} | ${c.unit.map(i=>i===c.neg?`(${W(r,i)})`:W(r,i)).join(" ")}${c.c!=null?(c.vt==="TV"?" → ":" = ")+W(r,c.c):""}${c.oc!=null?" = "+W(r,c.oc):""}</i>`+(c.io!=null?`, with <i>${W(r,c.io)}</i> (IO) under the verb`:"");
+const vt3=c=>c.io!=null?"TV, with IO and DO":c.oc!=null?"TV, with DO and OC":c.vt;
+const innerMods=(c,g)=>c.mods.map((m,k)=>({m,k})).filter(o=>!isG(o.m)&&groupOf(c,o.m.from[0])===g&&groupOf(c,o.m.to)===g);
+const phraseDesc=(r,g)=>`<i>(${spanText(r,g.span)})</i>: <i>${W(r,g.prep)}</i> is the preposition (PREP), <i>${W(r,g.op)}</i> is its object (OP).`;
+function asksP(r,c,m){
+  const t=W(r,m.to), q=asked(m);
+  if(isG(m)){
+    const g=gById(c,m.from), over=groupOf(c,m.to), inner=innerMods(c,g);
+    let s=`<i>${mText(r,c,m)}</i> answers <i>${q}?</i> `;
+    s+=m.fn==="ADV"?`It tells about the verb, so it is adverbial: it modifies <i>${t}</i>.`:`It describes <i>${t}</i>, so it is adjectival.`;
+    if(over) s+=` <i>${t}</i> is the object of another phrase: phrases can chain. The parentheses stay side by side, and on the diagram this phrase hangs from the <i>${t}</i> line.`;
+    s+=` Arrow from the whole phrase to <i>${t}</i>. On the diagram, the preposition <i>${W(r,g.prep)}</i> goes on a slant under <i>${t}</i>, and its object <i>${W(r,g.op)}</i> on a line off it.`;
+    if(inner.length) s+=` Inside the parentheses, ${inner.map(o=>`<i>${mText(r,c,o.m)}</i>`).join(" and ")} ${inner.length>1?"belong":"belongs"} to <i>${W(r,g.op)}</i> and ${inner.length>1?"go":"goes"} under it.`;
+    return s;
+  }
+  const f=mText(r,c,m), fl=f.toLowerCase();
+  if(fl==="never") return `<i>${f}</i> answers <i>${q}?</i> (at no time). Unlike <i>not</i>, it is an ordinary adverb: arrow to <i>${t}</i>; on the diagram, a diagonal under the verb.`;
+  if(fl==="no") return `<i>${f}</i> answers <i>${q}?</i> It is an ordinary adjective describing <i>${t}</i>: a diagonal under <i>${t}</i>. Unlike <i>not</i>, it answers a question.`;
+  if(m.fn==="ADJ") return `<i>${f}</i> answers <i>${q}?</i> Adjectival: it describes <i>${t}</i>. A diagonal under <i>${t}</i>.`;
+  return `<i>${f}</i> answers <i>${q}?</i> Adverbial: it modifies <i>${t}</i>. Arrow to <i>${t}</i>, wherever it sits; a diagonal under it.`;
+}
+/* teaching order: one-word adjectivals, adjectival phrases, one-word adverbials, adverbial phrases (method.md section 12);
+   a phrase that hangs from another phrase follows it */
+function modOrder(c){
+  const top=c.mods.map((m,k)=>({m,k})).filter(o=>isG(o.m)?!groupOf(c,o.m.to):!groupOf(c,o.m.from[0]));
+  const rank=o=>(o.m.fn==="ADJ"?0:2)+(isG(o.m)?1:0);
+  top.sort((a,b)=>rank(a)-rank(b)||mStart(c,a.m)-mStart(c,b.m));
+  const out=[];
+  const add=o=>{out.push(o); if(!isG(o.m)) return; const g=gById(c,o.m.from);
+    c.mods.map((m,k)=>({m,k})).filter(x=>isG(x.m)&&groupOf(c,x.m.to)===g).sort((a,b)=>mStart(c,a.m)-mStart(c,b.m)).forEach(add);};
+  top.forEach(add);
+  return out;
+}
+const withInner=(c,o)=>[o.k,...(isG(o.m)?innerMods(c,gById(c,o.m.from)).map(x=>x.k):[])];
+function contrastP(r){
+  const pool=[...DATA.watch,...DATA.try.map(x=>x.r).filter(Boolean)];
+  const other=(r.contrast_with||[]).map(id=>pool.find(x=>x.id===id)).find(x=>x&&pool.indexOf(x)<pool.indexOf(r));
+  if(!other) return "";
+  const c=core(r), o=core(other), cmp=`Compare <i>${esc(other.text)}</i> `;
+  const prepAdv=(a,b)=>a.tokens.find(t=>t.pos==="PREP"&&b.tokens.some(u=>u.pos==="ADV"&&u.w.toLowerCase()===t.w.toLowerCase()));
+  const pa=prepAdv(r,other);
+  if(pa) return cmp+`There <i>${pa.w}</i> had no object, so it was an adverb. Here it has one, so it is a preposition. No object, no prepositional phrase.`;
+  if(c.neg!=null||o.neg!=null) return cmp+`<i>No</i> and <i>never</i> answer a question; <i>not</i> doesn't.`;
+  if(r.pattern!==other.pattern) return cmp+`The same verb, a different pattern. The structure of <i>this</i> sentence decides.`;
+  return "";
+}
+function watchStepsP(r){
+  const c=core(r), s=W(r,c.s), v=vtext(r,c), steps=[], lab={}, groups=new Set(), arrows=new Set(), mods=new Set();
+  let dcore=false;
+  const push=(q,a,focus)=>steps.push({q,a,m:{labels:{...lab},groups:new Set(groups),arrows:new Set(arrows),focus},d:{core:dcore,mods:new Set(mods)}});
+  push("Here is the sentence.",`Read it through once: <i>${esc(r.text)}</i>`);
+  if(c.groups.length){
+    c.groups.forEach(g=>groups.add(g.id));
+    push("Any prepositions? Put every prepositional phrase in parentheses.",c.groups.map(g=>phraseDesc(r,g)).join("<br>")+"<br>The core is never inside a phrase. What's left outside the parentheses will show it.");
+  }
+  lab[c.s]="S";
+  push("Who or what is doing something, or IS something, in this sentence?",`<i>${s}</i>. Mark it <b>S</b>, for subject.`,new Set([c.s]));
+  lab[c.verb[0]]="V";
+  push(c.neg!=null?`What is the subject, <i>${s}</i>, doing, or NOT doing? What's the verb?`:`What is said about the subject, <i>${s}</i>? What's the verb?`,`<i>${v}</i>. Write <b>V</b> over it.`,new Set(c.verb));
+  if(c.neg!=null) push(`And <i>${W(r,c.neg)}</i>?`,`<i>${W(r,c.neg)}</i> answers none of the modifier questions. It denies the whole assertion. It belongs to the verb unit: underline them together, with no label and no arrow.`,new Set([c.neg]));
+  lab[c.verb[0]]=c.vt;
+  push("Linking, transitive, or intransitive?",typeExplain(r,c),new Set(c.verb));
+  if(c.c!=null){
+    lab[c.c]=c.cfn; const cw=W(r,c.c);
+    if(c.cfn==="DO") push("What is the direct object? What does the action act on directly?",`<i>${cw}</i>: the <b>direct object</b>. Mark it <b>DO</b>.`,new Set([c.c]));
+    else push(`What IS the subject, <i>${s}</i>, or what describes it?`,`<i>${cw}</i>: the <b>subject complement</b>, the other half of an equation. Mark it <b>SC</b>.`,new Set([c.c]));
+  }
+  if(c.io!=null){
+    lab[c.io]="IO";
+    push(`And <i>${W(r,c.io)}</i>? Could you say it with a prepositional phrase: <i>to</i> or <i>for</i> ${spanText(r,c.iospan)}?`,`Yes. It answers <i>to whom?</i> or <i>for whom?</i>, with no preposition: the <b>indirect object</b>. Mark it <b>IO</b>. There is no IO without a DO.`,new Set([c.io]));
+  }
+  if(c.oc!=null){
+    lab[c.oc]="OC";
+    push(`There's another word: <i>${W(r,c.oc)}</i>. Is something done <i>to</i> or <i>for</i> someone here? Or is the DO said to BE something?`,`Test for a hidden equation: <i>${hiddenEq(r,c)}</i>. <i>${W(r,c.oc)}</i> is the <b>object complement</b>: like a subject complement, but the equation happens to the DO. Mark it <b>OC</b>.`,new Set([c.oc]));
+  }
+  dcore=true;
+  let d="Baseline. Subject, then a short line cutting through the baseline, then the verb. ";
+  d+=c.vt==="TV"?"An arrow after the verb: the action carries over onto the object.":c.vt==="LV"?"An equals sign after the verb: the subject and its complement are linked.":"Nothing after the verb: the action stops there.";
+  if(c.neg!=null) d+=` <i>(${W(r,c.neg)})</i> goes on the core line, in parentheses, inside the verb.`;
+  if(c.io!=null) d+=" The indirect object is not on the core line: it goes on a short horizontal hung from an empty slant under the verb.";
+  if(c.oc!=null) d+=" After the DO, an equals sign, then the object complement.";
+  push("Now diagram the core, straight from the mark-up.",d);
+  const order=modOrder(c);
+  if(order.length){
+    push("What's left? Go back through the sentence for the modifiers.","Adjectival first (they stay near their nouns), then adverbial. For each: which word does it add to, and what question does it answer?");
+    const ones=order.filter(o=>!isG(o.m)&&o.m.fn==="ADJ");
+    if(ones.length){
+      ones.forEach(o=>{mods.add(o.k); if(hasArrow(c,o.m)) arrows.add(o.k)});
+      push(ones.length>1?"First, the one-word adjectivals. What does each one describe?":"First, the one-word adjectival. What does it describe?",ones.map(o=>asksP(r,c,o.m)).join("<br>")+"<br>From this lesson on, these need no arrows in the mark-up.");
+    }
+    order.filter(o=>!ones.includes(o)).forEach(o=>{
+      withInner(c,o).forEach(k=>mods.add(k)); if(hasArrow(c,o.m)) arrows.add(o.k);
+      push(`<i>${mText(r,c,o.m)}</i>?`,asksP(r,c,o.m));
+    });
+  }
+  let rec=`Core first: ${coreLine(r,c)} (${vt3(c)}).`;
+  if(order.length) rec+=" Then the modifiers, each one on the word it adds to.";
+  if(c.groups.length) rec+=" Take every phrase away and the sentence still makes complete sense.";
+  const cl=contrastP(r); if(cl) rec+=" "+cl;
+  push("Look back at the whole sentence.",rec);
+  return steps;
+}
+const stepsFor=r=>CFG.phrases?watchStepsP(r):watchSteps(r);
+
+/* ---------- Part 2, Lesson 0: mark-up with parentheses and brackets (follows tools/render.py) ---------- */
+function clauseMarkup(r,st,prev,animate){
+  const pos=[]; let x=14;
+  r.tokens.forEach((t,i)=>{ if(t.pos==="PUNCT") x-=19; const w=tw(t.w,FS); pos[i]={x,w,cx:x+w/2}; x+=w+19; });
+  const shown=(r.analysis.groups||[]).filter(g=>st.groups.includes(g.id)), it=[];
+  if(st.focus){const a=pos[st.focus[0]],b=pos[st.focus[1]];
+    it.push({key:"fo"+st.focus.join("_"),tag:"rect",cls:"hl",a:{x:a.x-8,y:WY-22,width:b.x+b.w-a.x+16,height:31,rx:5}});}
+  r.tokens.forEach((t,i)=>{
+    const out=t.pos==="PUNCT"&&shown.some(g=>g.span[1]===i-1)?8:0;
+    it.push({key:"w"+i,tag:"text",cls:"w",a:{x:(pos[i].x+out).toFixed(1),y:WY,"font-size":FS},t:t.w});
+  });
+  shown.forEach(g=>{
+    const a=pos[g.span[0]],b=pos[g.span[1]],ch=g.type==="PP"?["(",")"]:["[","]"];
+    it.push({key:"po"+g.id,tag:"text",cls:"par",a:{x:(a.x-8).toFixed(1),y:WY+1,"font-size":25},t:ch[0]});
+    it.push({key:"pc"+g.id,tag:"text",cls:"par",a:{x:(b.x+b.w+0.5).toFixed(1),y:WY+1,"font-size":25},t:ch[1]});
+  });
+  Object.entries(st.labels).forEach(([i,txt])=>it.push({key:`lb${i}_${txt}`,tag:"text",cls:"lab",a:{x:pos[i].cx.toFixed(1),y:WY-30,"text-anchor":"middle"},t:txt}));
+  const lists=[r.analysis.elements,...(r.analysis.groups||[]).map(g=>g.elements||[])];
+  lists.forEach(els=>els.forEach(e=>{
+    if(!e.verb||e.verb.length<2||!st.labels[e.main]) return;
+    const a=pos[e.verb[0]],b=pos[e.verb[e.verb.length-1]];
+    it.push({key:"ul"+e.main,tag:"line",cls:"dl",a:{x1:a.x,y1:WY+6,x2:b.x+b.w,y2:WY+6}});
+  }));
+  return {html:svgOut(it,x+16,WY+24,prev,animate),keys:new Set(it.map(i=>i.key))};
+}
+let CWprev=new Set(), CWr=null;
+function clauseWatch(animate){
+  const r=DATA.watch[wi], st=DATA.wsteps[wi][ws];
+  if(CWr!==r){CWr=r;CWprev=new Set();}
+  const m=clauseMarkup(r,st,CWprev,animate); CWprev=m.keys;
+  document.getElementById("wm").innerHTML=m.html;
+  document.getElementById("wd").parentElement.hidden=true;
+}
+
+const LV=DATA.levels||[]; let li=0, LS=null;
+const lvNum=i=>LV.slice(0,i+1).filter(x=>x.r).length;
+function lvStart(){const x=LV[li]; LS=x.r?{x,step:"level",tries:0,fb:"",fbk:"",prev:new Set()}:{x,step:"note"}; lvRender(true);}
+function lvRender(animate){
+  if(CFG.kinds) return kRender(animate);
+  const x=LS.x, board=document.getElementById("lm").parentElement;
+  let h="", b="";
+  board.hidden=LS.step==="note";
+  const lastBtn=li<LV.length-1?`<button class="btn" data-lv="next">${LS.step==="note"?"Try it →":"Next sentence →"}</button>`
+    :`<button class="btn ghost" data-lv="again">Start the set again</button>`+(CFG.next?`<a class="btn" href="${CFG.next.href}">${CFG.next.label} →</a>`:"");
+  if(LS.step==="note"){
+    h=`<div class="chal">${x.note.label}</div><h2>${x.note.title}</h2><div>${x.note.html}</div>`; b=lastBtn;
+  } else {
+    const u=x.r.lesson0, done=LS.step==="done";
+    const st={labels:done?x.labels:{},groups:done?x.groups:[],focus:u.highlight};
+    const m=clauseMarkup(x.r,st,LS.prev,animate); LS.prev=m.keys; document.getElementById("lm").innerHTML=m.html;
+    if(LS.step==="level") h=`<div class="q">Is the highlighted group a <b>word</b>, a <b>phrase</b>, or a <b>clause</b>?</div>`;
+    else if(LS.step==="dep") h=`<div class="q">It's a clause. Is it <b>independent</b> or <b>dependent</b>?</div>`;
+    else h=`<div class="a">${x.say}</div>`;
+    if(LS.fb) h+=`<div class="fb ${LS.fbk}">${LS.fb}</div>`;
+    const opts=LS.step==="level"?["word","phrase","clause"]:LS.step==="dep"?["independent","dependent"]:[];
+    b=opts.map(o=>`<button class="btn ghost" data-lv="${o}">${o[0].toUpperCase()+o.slice(1)}</button>`).join("");
+    if(done) b=lastBtn;
+    b+=`<span class="pager">Sentence ${lvNum(li)} of ${LV.filter(y=>y.r).length}</span>`;
+  }
+  document.getElementById("lc").innerHTML=h; document.getElementById("lctl").innerHTML=b;
+}
+/* guiding questions on a wrong pick (from the approved draft); the answer on the second */
+const LVQ={
+  word:"More than one word is highlighted. Does the group have its own subject and verb?",
+  phrase:"Look inside the group. Is anything in it doing something or being something?",
+  clause:"Does the group have its own subject and verb? Is anything in it doing something or being something?",
+  dep:"Take out the phrases and dependent clauses. Does what's left stand alone? Is this group part of it, or does it attach to something?"
+};
+function lvPick(o){
+  if(CFG.kinds) return kPick(o);
+  const u=LS.x.r.lesson0, dep=LS.step==="dep", want=dep?u.dependence:u.unit;
+  const advance=()=>{LS.tries=0; if(!dep&&u.unit==="clause") LS.step="dep"; else LS.step="done";};
+  if(o===want){LS.fb="Yes.";LS.fbk="ok";advance();}
+  else {
+    LS.tries++; LS.fbk="no";
+    if(LS.tries>=2){LS.fb=dep?`It's <b>${want}</b>.`:`It's a <b>${want}</b>.`;advance();}
+    else LS.fb=dep?LVQ.dep:LVQ[o];
+  }
+  lvRender(true);
+}
+document.getElementById("lctl").addEventListener("click",e=>{
+  const t=e.target.closest("[data-lv]"); if(!t) return; const o=t.dataset.lv;
+  if(o==="next"){li++;lvStart();window.scrollTo(0,0);return;}
+  if(o==="again"){li=0;lvStart();return;}
+  lvPick(o);
+});
+
+/* ---------- Watch ---------- */
+const WB=new Board(document.getElementById("wm"),document.getElementById("wd"));
+const watchFor=i=>CFG.part2?p2WatchSteps(DATA.watch[i]):CFG.levels?DATA.wsteps[i]:stepsFor(DATA.watch[i]);
+let wi=0, ws=0, wsteps=DATA.watch.length&&!CFG.part2?watchFor(0):[];  // Part 2: built on first view, after the whole script has loaded
+function wRender(animate){
+  if(CFG.part2&&!wsteps.length&&DATA.watch.length) wsteps=watchFor(wi);
+  const r=DATA.watch[wi], st=wsteps[ws];
+  if(CFG.part2) p2Show(document.getElementById("wm"),document.getElementById("wd"),r,st.st,animate,false);
+  else if(CFG.levels) clauseWatch(animate); else WB.show(r,st.m,st.d,animate,false);
+  document.getElementById("wc").innerHTML=`<div class="q">${st.q}</div><div class="a">${st.a}</div>`;
+  document.getElementById("wpg").textContent=CFG.kinds?`Example ${wi+1} of ${DATA.watch.length}`:`Example ${wi+1} of ${DATA.watch.length} · step ${ws+1} of ${wsteps.length}`;
+  document.getElementById("wback").disabled=(wi===0&&ws===0);
+  const last=ws===wsteps.length-1;
+  document.getElementById("wnext").textContent=last?(wi<DATA.watch.length-1?(CFG.kinds?"Next →":"Next example →"):CFG.kinds?"Now try it →":"Now try one →"):"Next step →";
+}
+document.getElementById("wnext").onclick=()=>{
+  if(ws<wsteps.length-1){ws++;wRender(true);return;}
+  if(wi<DATA.watch.length-1){wi++;ws=0;wsteps=watchFor(wi);wRender(true);return;}
+  setTab(CFG.levels?"levels":"try");
+};
+document.getElementById("wback").onclick=()=>{
+  if(ws>0){ws--;WB.pm=new Set();WB.pd=new Set();WB.r=null;CWr=null;wRender(false);return;}
+  if(wi>0){wi--;wsteps=watchFor(wi);ws=wsteps.length-1;WB.r=null;wRender(false);}
+};
+
+/* ---------- Try ---------- */
+const TB=new Board(document.getElementById("tm"),document.getElementById("td"));
+const TRYREC=DATA.try.map(x=>x.r).filter(Boolean);
+let ti=0, T, TMAX=0; const TSEEN=new Set();
+const TKEY="grammar-try-"+location.pathname.split("/").pop();
+const TDONE=new Set((()=>{try{return JSON.parse(localStorage.getItem(TKEY)||"[]")}catch(e){return []}})());
+function markDone(){TDONE.add(ti);try{localStorage.setItem(TKEY,JSON.stringify([...TDONE]))}catch(e){}}
+/* sentences whose core the learner found without a reveal; after three, the core may be skipped (S7, B2) */
+const COREOK=new Set((()=>{try{return JSON.parse(localStorage.getItem(TKEY+"-core")||"[]")}catch(e){return []}})());
+function coreOk(){COREOK.add(ti);try{localStorage.setItem(TKEY+"-core",JSON.stringify([...COREOK]))}catch(e){}}
+const canSkip=()=>COREOK.size>=3;
+function skipCore(){
+  const c=T.c;
+  T.labels[c.s]="S"; T.labels[c.verb[0]]=c.vt; if(c.c!=null) T.labels[c.c]=c.cfn;
+  T.rev=true; T.wrong=null; T.miss=0; T.tries=0; T.fbk="";
+  T.fb=`The core: ${coreLine(T.r,{...c,io:null,oc:null})} (${c.vt}).`;
+  if(CFG.second&&c.vt==="TV") T.step="second";   // Lesson 4: the second object or complement is the new part
+  else {T.dcore=true; T.step="core"; advance();}
+  tRender(true);
+}
+/* groups: practice first, then one group per note card */
+const TGROUPS=(()=>{const g=[];let cur={label:"",title:CFG.practice||"Practice",items:[]};g.push(cur);let nc=0;
+  DATA.try.forEach((it,i)=>{ if(it.note){nc++;cur={label:it.note.label||("Challenge "+nc),title:it.note.title,note:i,items:[]};g.push(cur);} else cur.items.push(i);});
+  return g.filter(x=>x.items.length);})();
+const tnumOf=i=>DATA.try.slice(0,i+1).filter(x=>x.r).length;
+function keyConceptP(r){
+  const c=core(r);
+  let k=c.io!=null?"Transitive (TV) → IO, DO":c.oc!=null?"Transitive (TV) → DO = OC":c.vt==="IV"?"Intransitive (IV)":c.vt==="TV"?"Transitive (TV) → DO":"Linking (LV) = SC";
+  if(c.neg!=null) k+=" · <i>not</i> on the core line";
+  if(c.groups.length){
+    const q=fn=>[...new Set(c.mods.filter(m=>isG(m)&&m.fn===fn).map(m=>m.asks))];
+    const a=q("ADJ"), d=q("ADV");
+    k+=` · ${c.groups.length} phrase${c.groups.length>1?"s":""}`+(a.length?` · adjectival: ${a.join(", ")}`:"")+(d.length?` · adverbial: ${d.join(", ")}`:"");
+    if(c.mods.some(m=>isG(m)&&groupOf(c,m.to))) k+=" · a chain";
+  }
+  c.mods.filter(m=>!isG(m)&&["never","no"].includes(W(r,m.from[0]).toLowerCase())).forEach(m=>k+=` · <i>${W(r,m.from[0]).toLowerCase()}</i>: ${m.asks}`);
+  return k;
+}
+function keyConcept(r){
+  if(CFG.part2) return p2KeyConcept(r);
+  if(CFG.phrases) return keyConceptP(r);
+  const c=core(r), v=vtext(r,c), be=c.verb.some(i=>BE.has(W(r,i).toLowerCase()));
+  let k=c.vt==="IV"?"Intransitive (IV)":c.vt==="TV"?"Transitive (TV) → DO":"Linking (LV) = SC";
+  if(c.vt==="LV") k+=be?", a form of be":`; <i>${v}</i> is not a form of be`;
+  const o=(r.contrast_with||[]).map(id=>TRYREC.find(x=>x.id===id)).find(x=>x&&TRYREC.indexOf(x)<TRYREC.indexOf(r));
+  if(o&&vtext(o,core(o)).toLowerCase()===v.toLowerCase()) k+=`. Same verb as <i>${esc(o.text)}</i> (${core(o).vt})`;
+  if(!CFG.articlesOnly&&c.mods.length){
+    const q=fn=>[...new Set(c.mods.filter(m=>m.fn===fn).map(m=>m.asks))];
+    const a=q("ADJ"), d=q("ADV"), parts=[];
+    if(a.length) parts.push("adjectival: "+a.join(", "));
+    if(d.length) parts.push("adverbial: "+d.join(", "));
+    k+=" · "+parts.join(" · ");
+  }
+  return k;
+}
+const shownText=r=>typeof p2Plain==="function"?p2Plain(r):r.text;   // supplied words stay hidden until found
+function tPager(){
+  const el=document.getElementById("tpg"); if(!el) return;
+  el.innerHTML=TGROUPS.map(g=>`<span class="grp">${g.label?`<span class="gl">${g.label}:</span>`:""}`+
+    g.items.map(i=>`<button data-ti="${i}" class="${i===ti?"cur":TDONE.has(i)?"done":""}" title="${esc(shownText(DATA.try[i].r))}">${tnumOf(i)}</button>`).join("")+`</span>`).join("")
+    +`<button class="ix" data-go="index">All sentences</button>`;
+}
+function tJump(i){
+  // a challenge group's first sentence: show its note card first, unless coming from inside the group
+  ti=i; tStart(); window.scrollTo(0,0);
+}
+const tnum=()=>DATA.try.slice(0,ti+1).filter(x=>x.r).length;
+function tStart(){
+  TMAX=Math.max(TMAX,ti); TSEEN.add(ti);
+  const it=DATA.try[ti], bs=document.querySelectorAll("#try .board");
+  if(it.note){
+    T={note:true,step:"note"}; bs.forEach(b=>b.style.display="none");
+    const g=TGROUPS.find(x=>x.note===ti), n=g?g.items.length:0;
+    document.getElementById("tc").innerHTML=`<div class="chal">${it.note.label||"Challenge"}</div><h2>${it.note.title}</h2><div class="a">${it.note.html}</div>`;
+    document.getElementById("tctl").innerHTML=`<button class="btn" id="nexts">Start →</button>`;
+    tPager(); return;
+  }
+  bs.forEach(b=>b.style.display="");
+  if(CFG.part2){p2TryStart(it.r);return;}
+  const r=it.r;
+  const rc=core(r), links=rc.mods.map((m,k)=>({m,k})).filter(o=>CFG.modtap||isG(o.m)).sort((a,b)=>mStart(rc,a.m)-mStart(rc,b.m));  // sentence order
+  T={r,c:rc,links,li:0,got:new Set(),miss:0,rev:false,step:CFG.phrases?"ph":"S",labels:{},groups:new Set(),pick:null,arrows:new Set(),dcore:false,dmods:new Set(),fb:"",fbk:"",tries:0,wrong:null,wn:0};
+  tRender(true);
+}
+const PROMPT={
+  lfam:()=>`<i>${mText(T.r,T.c,linkM())}</i>: adjectival or adverbial?`,
+  lword:()=>linkM().fn==="ADV"?"So it modifies the verb. <b>Tap it.</b>":"Which noun does it describe? <b>Tap it.</b>",
+  mfind:()=>T.got.size?"<b>Tap another modifier.</b>":"Now the modifiers. <b>Tap a modifier</b>: a word that adds to another word.",
+  ph:()=>"First, the prepositions. <b>Tap each preposition</b> that starts a phrase. When there are no more, say so.",
+  second:()=>`Is there anything more in the core besides <i>${W(T.r,T.c.c)}</i>? Modifiers and words inside phrases don't count. <b>Tap it</b>, or say there is nothing more.`,
+  kind2:()=>`<i>${W(T.r,T.pick)}</i>: indirect object or object complement?`,
+  S:()=>"Find the subject. Who or what is doing something, or IS something? <b>Tap it.</b>",
+  V:()=>`Find the verb. What is said about the subject, <i>${W(T.r,T.c.s)}</i>? <b>Tap the verb.</b>`,
+  type:()=>"Linking, transitive, or intransitive?",
+  comp:()=>T.c.cfn==="DO"?(CFG.second?`What does the action of <i>${vtext(T.r,T.c)}</i> act on directly? <b>Tap the direct object.</b>`:`What does the action of <i>${vtext(T.r,T.c)}</i> carry over onto? <b>Tap the direct object.</b>`):`What IS the subject, <i>${W(T.r,T.c.s)}</i>, or what describes it? <b>Tap the subject complement.</b>`,
+  core:()=>`Diagram the core on your paper${OPT}, then check it.`,
+  mods:()=>CFG.phrases?(T.c.mods.some(m=>!isG(m))?`Now the one-word modifiers. Add them to your mark-up and diagram everything on your paper${OPT}, then check.`:`Now diagram the phrases under the words they modify${OPT}, then check.`):CFG.articlesOnly?`Now the articles. Which noun does each one go with? Draw the arrows and diagonals on your paper${OPT}, then check.`:`Now find the modifiers. For each one: which word does it describe, and what question does it answer? Mark the arrows and add the diagonals on your paper${OPT}, then check.`,
+  done:()=>"Done. Compare the whole analysis with yours."
+};
+function tRender(animate){
+  const tap=TAP.includes(T.step);
+  TB.show(T.r,{labels:T.labels,groups:T.groups,focus:T.step==="kind2"?new Set([T.pick]):LINK.includes(T.step)?linkSpan():null,arrows:T.arrows,wrong:T.wrong,wn:T.wn},{core:T.dcore,mods:T.dmods},animate,tap);
+  const fbH=T.fb?`<div class="fb ${T.fbk}">${T.fb}</div>`:"", fbFirst=T.fbk!=="no";  // feedback on the finished step comes first (Tracy, 2026-12-05)
+  let h=(fbFirst?fbH:"")+`<div class="q">${PROMPT[T.step]()}</div>`;
+  if((T.step==="mods"||T.step==="done")&&T.dmods.size&&!(CFG.modtap&&T.step!=="done")) h+=`<div class="a">${asLines(CFG.phrases?modOrder(T.c).map(o=>asksP(T.r,T.c,o.m)):[...T.dmods].map(k=>asksLine(T.r,T.c.mods[k],"try")))}</div>`;
+  if(T.step==="done"){const cl=CFG.phrases?contrastP(T.r):contrastLine(T.r,TRYREC); if(cl) h+=`<div class="a">${cl}</div>`;}
+  if(!fbFirst) h+=fbH;
+  document.getElementById("tc").innerHTML=h;
+  const ctl=document.getElementById("tctl"); let b="";
+  if(T.step==="type") b+=["LV","TV","IV"].map(x=>`<button class="btn ghost" data-vt="${x}">${{LV:"Linking (LV)",TV:"Transitive (TV)",IV:"Intransitive (IV)"}[x]}</button>`).join("");
+  if(T.step==="ph") b+=`<button class="btn" id="phdone">No more phrases</button>`;
+  if(T.step==="lfam") b+=`<button class="btn ghost" data-fam="ADJ">Adjectival</button><button class="btn ghost" data-fam="ADV">Adverbial</button>`;
+  if(T.step==="second") b+=`<button class="btn" id="nomore">Nothing more</button>`;
+  if(T.step==="kind2") b+=`<button class="btn ghost" data-k2="IO">Indirect object (IO)</button><button class="btn ghost" data-k2="OC">Object complement (OC)</button>`;
+  if(T.step==="S"&&CFG.skip&&canSkip()&&T.c.neg==null) b+=`<button class="btn ghost" id="skipcore">Core's done: skip to the new part</button>`;
+  if(["ph","S","V","comp","type","second","kind2","mfind",...LINK].includes(T.step)) b+=`<button class="btn ghost" id="show">Show me</button>`;
+  if(T.step==="core") b+=`<button class="btn" id="reveal">Show the core diagram</button>`;
+  if(T.step==="mods") b+=T.c.mods.length?`<button class="btn" id="reveal">Show the modifiers</button>`:"";
+  if(T.step==="done"){
+    if(ti<DATA.try.length-1) b+=`<button class="btn" id="nexts">${DATA.try[ti+1].note?"Continue →":"Next sentence →"}</button>`;
+    else {b+=`<button class="btn ghost" id="again">Start the set again</button>`; if(CFG.next) b+=`<a class="btn" href="${CFG.next.href}">${CFG.next.label} →</a>`;}
+  }
+  b+=`<span class="pager">Sentence ${tnum()} of ${TRYREC.length}</span>`;
+  ctl.innerHTML=b;
+  if(T.step==="done"&&!TDONE.has(ti)) markDone();
+  tPager();
+}
+const TAP=["ph","S","V","comp","second","lword","mfind"];
+const LINK=["lfam","lword"];  // phrase lessons: link each phrase to the word it modifies
+function advance(){
+  const order=["ph","S","V","type","comp","second","kind2","core","lfam","lword","mods","done"];
+  let n=order[order.indexOf(T.step)+1];
+  if(T.step==="lword"&&!CFG.modtap&&T.li<T.links.length-1){T.li++;n="lfam";}
+  if(n==="comp"&&T.c.c==null){T.fb="Intransitive: nothing to look for after the verb. On to the diagram.";T.fbk="ok";n="core";}
+  if(n==="second"&&!(CFG.second&&T.c.vt==="TV")) n="core";
+  if(n==="kind2"&&T.pick==null) n="core";
+  if(n==="lfam"&&!(CFG.phrases&&T.links.length)) n="mods";
+  if(CFG.modtap){
+    if(T.step==="core"&&T.links.length) n="mfind";
+    if(T.step==="lword") n=T.got.size<T.links.length?"mfind":"done";
+  }
+  if(n==="core"&&T.step!=="core"&&!T.rev) coreOk();
+  if(n==="mods"&&!T.c.mods.length){T.fb="No modifiers in this sentence: the core is the whole sentence.";T.fbk="ok";n="done";}
+  T.step=n;T.tries=0;T.miss=0;T.wrong=null;
+}
+const inPhrase=(w)=>`<i>${w}</i> is inside a prepositional phrase. A core element is never inside a phrase. Look outside the parentheses.`;
+function no(i,msg){T.miss++; if(T.miss>=2){const m=moreHint(); if(m) msg+="<br>"+m;} T.fb=msg;T.fbk="no";T.wrong=i;T.wn++;}
+/* a second, more specific hint after a second miss (S7, A3) */
+function moreHint(){
+  const c=T.c, r=T.r, s=W(r,c.s);
+  switch(T.step){
+    case "ph": return "Look for a word on the preposition list (it's in the Key) with a noun or pronoun after it.";
+    case "S": return "The subject is a noun or pronoun. It isn't a word that only describes another, and it is never inside a phrase.";
+    case "V": return `Say <i>${s}</i> with one other word at a time. Which pairing says what happens, or makes a link?`;
+    case "comp": return c.cfn==="DO"?`Ask it as one question: <i>${s} ${vtext(r,c)}</i> … what? or whom?`:`Finish this: <i>${s} ${vtext(r,c)}</i> … Which word names or describes the subject?`;
+    case "second": return c.io!=null?"Ask: to whom, or for whom? One word answers.":c.oc!=null?`Which word says what <i>${W(r,c.c)}</i> is or becomes?`:"Every word left may be a modifier. Is there anything to add?";
+    case "mfind": return "Look at the words with no label over them. Each one adds to another word.";
+    case "lword": return linkM().fn==="ADV"?"Look for the word you marked as the verb.":`Try the question with each noun. Only one makes sense with <i>${mText(r,c,linkM())}</i>.`;
+  }
+  return "";
+}
+function yes(msg){T.fb=msg;T.fbk="ok";advance();}
+function hitPhrase(i){
+  const c=T.c, r=T.r, w=W(r,i), g=groupOf(c,i), t=r.tokens[i];
+  if(g&&T.groups.has(g.id)) no(i,`<i>${w}</i> is already in parentheses. Any other phrases?`);
+  else if(g&&g.prep===i){T.groups.add(g.id);T.miss=0;T.wrong=null;T.fb=`Yes. ${phraseDesc(r,g)}`;T.fbk="ok";}
+  else if(g) no(i,`<i>${w}</i> is part of a phrase. Tap the preposition that starts it.`);
+  else if(t.pos==="ADV"&&PREPS.includes(w.toLowerCase())) no(i,`<i>${w}</i> can be a preposition, but does it have an object here? No object, no prepositional phrase.`);
+  else no(i,`<i>${w}</i> doesn't start a prepositional phrase. Look for a preposition with an object after it.`);
+}
+const PREPS="about above across after against along among around at before behind below beneath beside between beyond by down during except for from in inside into like near of off on onto out outside over past since through to toward under until up upon with within without".split(" ");
+function hit(i){
+  const c=T.c, r=T.r, w=W(r,i), outside=groupOf(c,i)&&T.step!=="ph";
+  if(T.step==="ph") hitPhrase(i);
+  else if(T.step==="lword") hitLink(i);
+  else if(T.step==="mfind") hitMod(i);
+  else if(T.step==="S"){
+    if(i===c.s){T.labels[c.s]="S";yes(`Yes: <i>${w}</i> is the subject.`);}
+    else if(outside) no(i,inPhrase(w));
+    else if(i>=c.sspan[0]&&i<=c.sspan[1]) no(i,`<i>${w}</i> belongs with the subject, but it is a modifier. Which word is the subject itself?`);
+    else no(i,`${whyNot(r,i,"subject")} Ask again: who or what is doing something, or IS something?`);
+  } else if(T.step==="V"){
+    if(c.verb.includes(i)){T.labels[c.verb[0]]="V";yes(`Yes: <i>${vtext(r,c)}</i> is the verb.`+(c.neg!=null?` <i>${W(r,c.neg)}</i> goes with it: underline them as one unit.`:""));}
+    else if(i===c.neg) no(i,`<i>${w}</i> goes with the verb, but it isn't the verb itself. Tap the verb word.`);
+    else if(outside) no(i,inPhrase(w));
+    else if(i===c.s) no(i,`<i>${w}</i> is the subject. Which word says what the subject does, or links it to what it IS?`);
+    else no(i,`${whyNot(r,i,"verb")} What is the subject, <i>${W(r,c.s)}</i>, doing? Or which word links it to what it IS?`);
+  } else if(T.step==="comp"){
+    if(i===c.c){T.labels[c.c]=c.cfn;yes(c.cfn==="DO"?`Yes: <i>${w}</i> is the direct object.`:`Yes: <i>${w}</i> is the subject complement.`);}
+    else if(i===c.s||c.verb.includes(i)||i===c.neg) no(i,"That's already part of the core. Look after the verb.");
+    else if(outside) no(i,inPhrase(w));
+    else if(i===c.io) no(i,`The action does affect <i>${w}</i>, but could you say <i>to</i> or <i>for</i> ${spanText(r,c.iospan)}? What is the <i>direct</i> object?`);
+    else if(i===c.oc) no(i,`<i>${w}</i> says what another word becomes or is. Which word does the action act on directly?`);
+    else no(i,`${whyNot(r,i,c.cfn==="DO"?"direct object":"subject complement")} ${c.cfn==="DO"?"Which word does the action carry over onto?":"Which word says what the subject IS, or describes it?"}`);
+  } else if(T.step==="second"){
+    if(i===c.io||i===c.oc){T.pick=i;yes(`Yes, <i>${w}</i> is part of the core.`);}
+    else if(i===c.s||c.verb.includes(i)||i===c.neg||i===c.c) no(i,"That's already marked.");
+    else if(outside) no(i,inPhrase(w));
+    else no(i,`<i>${w}</i> adds to another word: a modifier. Leave it for later.`);
+  }
+  tRender(true);
+}
+function kind2(x){
+  const c=T.c, r=T.r, w=W(r,T.pick), right=T.pick===c.io?"IO":"OC";
+  const done=()=>{T.labels[T.pick]=right;advance();};
+  const why=right==="IO"?`It answers <i>to whom?</i> or <i>for whom?</i>`:`There is a hidden equation: <i>${hiddenEq(r,c)}</i>.`;
+  if(x===right){T.fb=`Yes, <b>${right}</b>. ${why}`;T.fbk="ok";done();tRender(true);return;}
+  T.tries++;
+  let h=right==="OC"?`Could you really say it <i>to</i> or <i>for</i> someone? Try a hidden equation: <i>${hiddenEq(r,c)}</i>?`:`Is there a hidden equation: is <i>${spanText(r,c.cspan)}</i> the same thing as <i>${w}</i>? Or could you say <i>to</i> or <i>for</i> ${spanText(r,c.iospan)}?`;
+  const rev=T.tries>=2;
+  if(rev){T.rev=true;h+=`<br>It's <b>${right}</b>. ${why}`;done();}
+  T.fb=h;T.fbk=rev?"no rev":"no";tRender(true);
+}
+function noMorePhrases(){
+  const left=T.c.groups.filter(g=>!T.groups.has(g.id)).length;
+  if(left){T.fb=`Look again: there ${left===1?"is still a phrase":"are still "+left+" phrases"}. Find a preposition with an object after it.`;T.fbk="no";}
+  else yes(T.c.groups.length?"Yes, that's all of them. What's left outside the parentheses will show the core.":"Right: no prepositional phrases here.");
+  tRender(true);
+}
+function noMoreCore(){
+  const c=T.c;
+  if(c.io!=null||c.oc!=null){T.fb=`Look again: besides <i>${W(T.r,c.c)}</i> there is a word that is neither a modifier nor inside a phrase.`;T.fbk="no";}
+  else yes("Right: that is the whole core.");
+  tRender(true);
+}
+function pickType(x){
+  const c=T.c, v=vtext(T.r,c);
+  if(x===c.vt){T.labels[c.verb[0]]=c.vt;T.fb=`Yes, <b>${c.vt}</b>. `+(c.vt==="IV"?"":c.vt==="TV"?"Now find the object.":"Now find the complement.");T.fbk="ok";advance();tRender(true);return;}
+  T.tries++;
+  let h;
+  if(x==="TV") h=`Does the action of <i>${v}</i> really carry over onto some object? Look again.`;
+  else if(x==="IV") h=c.vt==="TV"?`Is there something the action of <i>${v}</i> carries over onto?`:notActing(v,c.verb.some(i=>BE.has(W(T.r,i).toLowerCase())));
+  else h=`Try putting <i>is</i> in place of the verb. Is the subject, <i>${W(T.r,c.s)}</i>, linked to something it IS, or doing something?`;
+  const rev=T.tries>=2;
+  if(rev){T.rev=true;T.labels[c.verb[0]]=c.vt;h+=`<br>It's <b>${c.vt}</b>. `+typeExplain(T.r,c);advance();}
+  T.fb=h;T.fbk=rev?"no rev":"no";tRender(true);
+}
+/* ----- the link step: adjectival or adverbial, then the word modified (Tracy's review, 2026-12-04) ----- */
+const linkM=()=>T.links[T.li].m;
+function linkSpan(){const m=linkM(); if(!isG(m)) return new Set(m.from); const s=gById(T.c,m.from).span, o=new Set(); for(let i=s[0];i<=s[1];i++) o.add(i); return o;}
+const FAM={ADJ:"adjectival",ADV:"adverbial"};
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const askNoun=(q,w)=>(({"which one":"which","what kind":"what kind of"})[q]||q)+" "+w;  // which people? what kind of book?
+const famAnswer=m=>`${cap(FAM[m.fn])}: it answers <i>${asked(m)}?</i>`+(m.says?" That asks about the verb.":"");
+function linkConfirm(m){
+  if(!isG(m)) return asksLine(T.r,m,"try");
+  const t=W(T.r,m.to), ph=spanText(T.r,gById(T.c,m.from).span);
+  if(m.fn==="ADJ") return `${cap(askNoun(m.asks,t))}? The ${t} <i>${ph.charAt(0).toLowerCase()+ph.slice(1)}</i>.`;
+  return `${cap(t)} ${asked(m)}? <i>${cap(ph)}.</i>`;
+}
+function linkDone(prefix){const m=linkM(), k=T.links[T.li].k; if(hasArrow(T.c,m)) T.arrows.add(k); if(CFG.modtap){T.dmods.add(k);T.got.add(T.li);} T.fb=prefix+linkConfirm(m); T.fbk=prefix?"ok":""; advance();}
+function toWord(){T.step="lword";T.tries=0;T.miss=0;T.wrong=null;}
+function toFam(){T.step="lfam";T.tries=0;T.miss=0;T.wrong=null;}
+/* B4 (Lesson 2): tap a modifier first */
+function hitMod(i){
+  const c=T.c, r=T.r, w=W(r,i), j=T.links.findIndex((o,j)=>o.m.from.includes(i)&&!T.got.has(j));
+  if(j>=0){T.li=j;toFam();T.fb=`Yes: <i>${mText(r,c,linkM())}</i> is a modifier.`;T.fbk="ok";}
+  else if(T.links.some(o=>o.m.from.includes(i))) no(i,`<i>${w}</i> is already linked. Tap another.`);
+  else if(i===c.c&&c.cfn==="SC") no(i,`<i>${w}</i> is the subject complement: part of the core, not a modifier.`);
+  else no(i,`<i>${w}</i> is part of the core, not a modifier.`);
+}
+function pickFam(x){
+  const m=linkM(), t=W(T.r,m.to);
+  if(x===m.fn){T.fb=`Yes, <b>${FAM[m.fn]}</b>.`;T.fbk="ok";toWord();tRender(true);return;}
+  T.tries++; T.fbk="no";
+  if(m.says){T.fb=saysHint(vtext(T.r,T.c),m);toWord();tRender(true);return;}
+  if(T.tries>=2){T.fb=famAnswer(m);T.fbk="no rev";toWord();}
+  else T.fb=m.fn==="ADV"?`It tells about the verb: <i>${t} ${m.asks}?</i>`:`It tells about a thing: <i>${askNoun(m.asks,t)}?</i>`;
+  tRender(true);
+}
+function hitLink(i){
+  const m=linkM(), pos=T.r.tokens[i].pos, isVerb=T.c.verb.includes(i)||pos==="V";
+  if(i===m.to){T.wrong=null;linkDone("Yes. ");}
+  else if(linkSpan().has(i)) no(i,isG(m)?"Not a word inside the phrase itself. Look outside it.":"A word can't modify itself. Look outside it.");
+  else if(m.says) no(i,saysHint(vtext(T.r,T.c),m));
+  else if(m.fn==="ADV") no(i,`An adverbial ${isG(m)?"phrase":"modifier"} tells about the verb. Which word is the verb?`);
+  else if(isVerb) no(i,"It describes a thing, not the verb. Which noun?");
+  else if(pos==="N"||pos==="PN") no(i,isG(m)?"Ask the question with that noun. Adjectival phrases usually come right after their noun.":"Ask the question with that noun. A one-word adjectival usually stands just before its noun.");
+  else no(i,"Which noun does it describe?");
+}
+document.getElementById("tm").addEventListener("click",e=>{const i=e.target.getAttribute&&e.target.getAttribute("data-i");
+  if(CFG.part2){if(i!=null&&T&&T.p2&&P2TAP.includes(T.step))p2Tap(+i);return;}
+  if(i!=null&&T&&TAP.includes(T.step))hit(+i)});
+document.getElementById("tpg").addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t||t.disabled) return;
+  if(t.dataset.ti!=null){
+    let i=+t.dataset.ti; const g=TGROUPS.find(x=>x.items[0]===i&&x.note!=null);
+    if(g&&!TDONE.has(i)&&!TSEEN.has(g.note)) i=g.note;  // first visit: show the challenge card (any order allowed)
+    tJump(i);
+  }
+});
+document.getElementById("tctl").addEventListener("click",e=>{
+  const t=e.target; if(t.tagName!=="BUTTON") return;
+  if(CFG.part2&&T&&T.p2&&p2Ctl(t)) return;
+  if(t.dataset.vt){pickType(t.dataset.vt);return;}
+  if(t.dataset.k2){kind2(t.dataset.k2);return;}
+  if(t.dataset.fam){pickFam(t.dataset.fam);return;}
+  if(t.id==="phdone"){noMorePhrases();return;}
+  if(t.id==="nomore"){noMoreCore();return;}
+  if(t.id==="skipcore"){skipCore();return;}
+  if(t.id==="show"){
+    const c=T.c;
+    if(["S","V","type","comp","second","kind2"].includes(T.step)) T.rev=true;
+    if(T.step==="mfind"){T.li=T.links.findIndex((o,j)=>!T.got.has(j));toFam();T.fb=`Look at <i>${mText(T.r,c,linkM())}</i>.`;T.fbk="";tRender(true);return;}
+    if(T.step==="lfam"){T.fb=famAnswer(linkM());T.fbk="";toWord();tRender(true);return;}
+    if(T.step==="lword"){T.wrong=null;linkDone("");tRender(true);return;}
+    if(T.step==="ph"){c.groups.forEach(g=>T.groups.add(g.id));T.fb=c.groups.length?c.groups.map(g=>phraseDesc(T.r,g)).join("<br>"):"There are no prepositional phrases in this sentence.";}
+    else if(T.step==="second"){const i=c.io!=null?c.io:c.oc;if(i!=null){T.pick=i;T.fb=`Look at <i>${W(T.r,i)}</i>.`;}else T.fb="Nothing more: that is the whole core.";}
+    else if(T.step==="kind2"){const x=T.pick===c.io?"IO":"OC";T.labels[T.pick]=x;T.fb=`<i>${W(T.r,T.pick)}</i> is the ${x==="IO"?"indirect object: <i>to whom?</i> or <i>for whom?</i>":"object complement: <i>"+hiddenEq(T.r,c)+"</i>."}`;}
+    else if(T.step==="S"){T.labels[c.s]="S";T.fb=`The subject is <i>${W(T.r,c.s)}</i>.`;}
+    else if(T.step==="V"){T.labels[c.verb[0]]="V";T.fb=`The verb is <i>${vtext(T.r,c)}</i>.`;}
+    else if(T.step==="type"){T.labels[c.verb[0]]=c.vt;T.fb=typeExplain(T.r,c);}
+    else if(T.step==="comp"){T.labels[c.c]=c.cfn;T.fb=`It's <i>${W(T.r,c.c)}</i>, the ${c.cfn==="DO"?"direct object":"subject complement"}.`;}
+    T.fbk="";advance();tRender(true);return;
+  }
+  if(t.id==="reveal"){
+    if(T.step==="core"){T.dcore=true;T.fb="";advance();}
+    else if(T.step==="mods"){T.c.mods.forEach((m,k)=>{if(hasArrow(T.c,m))T.arrows.add(k);T.dmods.add(k)});T.c.groups.forEach(g=>T.groups.add(g.id));T.fb="";T.step="done";}
+    tRender(true);
+    return;
+  }
+  if(t.id==="nexts"){ti++;tStart();window.scrollTo(0,0);return;}
+  if(t.id==="again"){ti=0;tStart();}
+});
+
+/* ---------- Quiz: parts of speech (Lesson 0) ---------- */
+const POS={N:"noun",PN:"pronoun",V:"verb",ADJ:"adjective",ADV:"adverb",PREP:"preposition",CONJ:"conjunction",INJ:"interjection"};
+const POSDEF={
+  N:"a naming word for a person, place, thing, or idea",
+  PN:"takes the place of a noun",
+  V:"shows action or a state of being",
+  ADJ:"describes a noun or pronoun",
+  ADV:"describes a verb, an adjective, or another adverb",
+  PREP:"relates a noun or pronoun to another word in the sentence",
+  CONJ:"links or joins words, phrases, and clauses",
+  INJ:"expresses surprise or emotion"};
+const POSQ={
+  N:w=>`Does <i>${w}</i> name a person, place, thing, or idea?`,
+  PN:w=>`Does <i>${w}</i> take the place of a noun?`,
+  V:w=>`Does <i>${w}</i> show action or a state of being?`,
+  ADJ:w=>`Does <i>${w}</i> describe a noun or pronoun?`,
+  ADV:w=>`Does <i>${w}</i> describe a verb, an adjective, or another adverb?`,
+  PREP:w=>`Does <i>${w}</i> relate a noun or pronoun to another word in the sentence?`,
+  CONJ:w=>`Does <i>${w}</i> link or join words, phrases or clauses?`,
+  INJ:w=>`Does <i>${w}</i> express surprise or emotion?`};
+const an=p=>/^[aeiou]/.test(POS[p])?"an":"a";
+const STANDS={our:"us",my:"me",her:"her",his:"him",their:"them",your:"you",its:"it"};
+const QB=document.getElementById("qm");
+let qi=0, Q=null;
+function qStart(){
+  const r=DATA.quiz[qi], L=markupLayout(r); L.arr=[]; L.height=WY+24;
+  Q={r,L,labels:{},sel:null,tries:0,fb:"",fbk:"",wrong:null,wn:0,pm:new Set()};
+  qRender(true);
+}
+const qLeft=()=>Q.r.tokens.filter((t,i)=>t.pos!=="PUNCT"&&Q.labels[i]==null).length;
+function qRender(animate){
+  const items=markupItems(Q.r,Q.L,{labels:Q.labels,focus:Q.sel!=null?new Set([Q.sel]):null,wrong:Q.wrong,wn:Q.wn});
+  QB.innerHTML=svgOut(items,Q.L.width,Q.L.height,Q.pm,animate);
+  Q.pm=new Set(items.map(i=>i.key));
+  QB.classList.add("tap");
+  const left=qLeft(); let h="", b="";
+  if(left===0){
+    h=`<div class="q">Every word is labeled.</div>`;
+    if(Q.fb) h+=`<div class="fb ${Q.fbk}">${Q.fb}</div>`;
+    if(qi<DATA.quiz.length-1) b+=`<button class="btn" id="qnext">Next sentence →</button>`;
+    else {b+=`<button class="btn ghost" id="qagain">Start the quiz again</button>`; if(CFG.next) b+=`<a class="btn" href="${CFG.next.href}">${CFG.next.label} →</a>`;}
+  } else if(Q.sel==null){
+    h=`<div class="q">Tap a word, then choose its part of speech.</div>`;
+    if(Q.fb) h+=`<div class="fb ${Q.fbk}">${Q.fb}</div>`;
+  } else {
+    h=`<div class="q">Which part of speech is <i>${Q.r.tokens[Q.sel].w}</i>?</div>`;
+    if(Q.fb) h+=`<div class="fb ${Q.fbk}">${Q.fb}</div>`;
+    b=`<div class="pos">`+Object.keys(POS).map(k=>`<button class="btn ghost" data-pos="${k}">${POS[k][0].toUpperCase()+POS[k].slice(1)}</button>`).join("")+`<button class="btn ghost" id="qshow">Show me</button></div>`;
+  }
+  document.getElementById("qc").innerHTML=h;
+  document.getElementById("qctl").innerHTML=b+`<span class="pager">Sentence ${qi+1} of ${DATA.quiz.length} · ${left} word${left===1?"":"s"} left</span>`;
+}
+function qLabel(p,msg,kind){
+  Q.labels[Q.sel]=p; Q.fb=msg; Q.fbk=kind; Q.sel=null; Q.tries=0; Q.wrong=null;
+}
+function qPick(p){
+  const t=Q.r.tokens[Q.sel], w=t.w, lw=w.toLowerCase(), poss=t.form==="possessive";
+  if(p===t.pos){
+    if(poss) qLabel(p,`Yes. Here <i>${w}</i> works like an adjective: it tells <i>whose</i>. More in Lesson 2.`,"ok");
+    else qLabel(p,`Yes: <i>${w}</i> is ${an(p)} ${POS[p]}.`,"ok");
+  } else if(poss&&p==="ADJ"){
+    const also=t.pos==="PN"?`a pronoun${STANDS[lw]?`, standing for <i>${STANDS[lw]}</i>`:""}`:"a noun";
+    qLabel(p,`Yes, it works like an adjective here: it tells <i>whose</i>. It is also ${also}.`,"ok");
+  } else {
+    Q.tries++;
+    if(Q.tries>=2){qLabel(t.pos,`It's ${an(t.pos)} <b>${POS[t.pos]}</b>: ${POSDEF[t.pos]}.`,"");}
+    else {Q.fb=`Look again at <i>${w}</i>. ${POSQ[p](w)}`;Q.fbk="no";Q.wrong=Q.sel;Q.wn++;}
+  }
+  qRender(true);
+}
+QB.addEventListener("click",e=>{
+  const i=e.target.getAttribute&&e.target.getAttribute("data-i");
+  if(i==null||!Q||Q.labels[+i]!=null) return;
+  Q.sel=+i; Q.fb=""; Q.tries=0; Q.wrong=null; qRender(false);
+});
+document.getElementById("qctl").addEventListener("click",e=>{
+  const t=e.target; if(t.tagName!=="BUTTON") return;
+  if(t.dataset.pos){qPick(t.dataset.pos);return;}
+  if(t.id==="qshow"){
+    const tk=Q.r.tokens[Q.sel];
+    qLabel(tk.pos,`<i>${tk.w}</i> is ${an(tk.pos)} <b>${POS[tk.pos]}</b>: ${POSDEF[tk.pos]}.${tk.form==="possessive"?" Here it works like an adjective too: it tells <i>whose</i>. More in Lesson 2.":""}`,"");
+    qRender(true);return;
+  }
+  if(t.id==="qnext"){qi++;qStart();window.scrollTo(0,0);return;}
+  if(t.id==="qagain"){qi=0;qStart();}
+});
+
+/* one line to Famous sentences, under the last Try sentence and at the foot of All sentences (S11 item 3) */
+const famLine=()=>CFG.famous?`<div class="fam">${CFG.famous.text} <a style="white-space:nowrap" href="explorer.html#${CFG.famous.id}">See it →</a></div>`:"";
+
+/* ---------- Index of the Try set ---------- */
+function ixRender(){
+  const host=document.getElementById("ixbody"); if(!host) return;
+  const all=document.getElementById("ixall").checked;
+  host.innerHTML="";
+  TGROUPS.forEach(g=>{
+    const gh=document.createElement("div"); gh.className="ixg";
+    gh.innerHTML=(g.label?`<div class="chal">${g.label}</div>`:"")+`<h2>${g.title}</h2>`;
+    host.appendChild(gh);
+    g.items.forEach(i=>{
+      const r=DATA.try[i].r, show=all||TDONE.has(i), reach=true;
+      const d=document.createElement("div"); d.className="ixi";
+      let h=`<div class="ixh"><span class="n">${tnumOf(i)}</span><span><i>${esc(show?r.text:shownText(r))}</i></span>`+(show?`<span class="k">${keyConcept(r)}</span>`:"")+
+        `<button class="btn ghost" data-ixgo="${i}" ${reach?"":"disabled"}>${TDONE.has(i)?"Do it again":"Go to it"}</button></div>`;
+      if(show&&CFG.part2) h+=`<div class="board">${p2Board(r)}</div>`;
+      else if(show){
+        const L=markupLayout(r), D=diagramLayout(r), F=fullState(r);
+        h+=`<div class="board"><div style="display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:center">
+          <div>${svgOut(markupItems(r,L,F.m),L.width,L.height,new Set(),false)}</div>
+          <div>${svgOut(diagramItems(r,D,F.d),D.width,D.height,new Set(),false)}</div></div></div>`;
+      } else h+=`<div class="ixpending">Not done yet.</div>`;
+      d.innerHTML=h; host.appendChild(d);
+    });
+  });
+  if(CFG.famous) host.insertAdjacentHTML("beforeend",famLine());
+}
+(function(){
+  const b=document.getElementById("ixbody"); if(!b) return;
+  document.getElementById("ixall").onchange=ixRender;
+  b.addEventListener("click",e=>{const t=e.target.closest("[data-ixgo]"); if(!t||t.disabled) return; setTab("try"); tJump(+t.dataset.ixgo);});
+})();
+
+(function(){const ky=document.getElementById("key"); if(ky) ky.querySelector("summary").addEventListener("click",()=>{try{localStorage.setItem("grammar-key",ky.open?"closed":"open")}catch(e){}});})();
+
+/* ---------- tabs ---------- */
+function setTab(id){
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===id));
+  document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!==id);
+  if(id==="watch") wRender(true);
+  if(id==="try"&&!T) tStart();
+  if(id==="quiz"&&!Q) qStart();
+  if(id==="levels"&&!LS) lvStart();
+  if(id==="index") ixRender();
+  const ky=document.getElementById("key"); if(ky) ky.hidden=(id==="idea"||id==="index");
+  if(ky){let k=null; try{k=localStorage.getItem("grammar-key")}catch(e){} ky.open=k?k==="open":window.innerWidth>=1440;}
+  window.scrollTo(0,0);
+}
+// a long caption scrolls inside the dock: show each new one from its top
+document.querySelectorAll(".dock .caption").forEach(c=>new MutationObserver(()=>{c.scrollTop=0}).observe(c,{childList:true}));
+// the dock covers the foot of a tall diagram on short windows: after each step, scroll just enough to show it (S11 item 0)
+function fitDock(cap){
+  const dock=cap.closest(".dock"), sec=cap.closest("section");
+  if(!dock||!sec||sec.hidden) return;
+  const bs=[...sec.querySelectorAll(".board")].filter(b=>!b.hidden&&b.offsetHeight);
+  if(!bs.length) return;
+  const over=bs[bs.length-1].getBoundingClientRect().bottom-dock.getBoundingClientRect().top+8;
+  if(over>0) window.scrollBy(0,over);
+}
+document.querySelectorAll(".dock .caption").forEach(c=>new MutationObserver(()=>requestAnimationFrame(()=>fitDock(c))).observe(c,{childList:true}));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-go]"); if(b) setTab(b.dataset.go);});
+</script>
+</body>
+</html>
